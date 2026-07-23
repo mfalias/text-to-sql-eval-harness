@@ -51,6 +51,31 @@ Results get reported as "BIRD dev accuracy" when the underlying run was full
 dev, a ~10% per-database sample, Mini-Dev, or an older/cleaned split. Those are
 not the same number.
 
+## Suites
+
+Frozen, committed, content-hashed — the loader refuses a manifest whose task
+list no longer matches its hash. `make suites` rebuilds them byte-identically.
+
+| suite | n | scorable | role |
+|---|---|---|---|
+| `holdout` | 300 | **298** | Milestones only; never touched in development ([log](docs/holdout-log.md)) |
+| `iter` | 200 | 200 | Day-to-day iteration |
+| `smoke` | 30 | 30 | Every code change |
+| `parity-full` | 220 | 219 | Primary `evaluation.py` parity check |
+| `parity-mini` | 500 | 499 | Secondary parity pass |
+
+`holdout` / `iter` / `smoke` are **mutually disjoint by construction** — cells
+are shuffled once and sliced by a cursor, so no task can be issued twice. The
+holdout is the structural fix for a flaw project 1 shipped with: its validation
+set was used for checkpoint selection, so it never gave a clean generalisation
+estimate. Details and per-suite claim limits: [`docs/suites.md`](docs/suites.md).
+
+**Two tasks are excluded from every scorable denominator.** `question_id` 518
+and 701 have gold queries needing ~278 s and ~272 s against BIRD's own 30 s
+timeout, so *no* system can score 1 on them — including one that emits the gold
+SQL verbatim. The full-dev ceiling is 1532/1534 = 99.87%. See
+[`docs/parity.md`](docs/parity.md).
+
 ## Safety properties
 
 - Databases are opened **read-only**; predicted SQL is **SELECT-only**. A

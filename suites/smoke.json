@@ -1,0 +1,228 @@
+{
+  "suite_id": "smoke",
+  "source": "dev.json",
+  "release": "dev_20240627",
+  "seed": 20260723,
+  "n": 30,
+  "content_sha256": "927b051870ea391db35070dc79e50c1560fa2967d92c4e371ad6ea479c1d8e23",
+  "notes": "Runs on every code change. Sized for speed, not for estimation - no accuracy figure from this suite should ever be quoted. Covers all 11 databases so a missing or corrupt database file fails fast.",
+  "benchmark_ceiling": [],
+  "scorable_n": 30,
+  "disjoint_from": [
+    "holdout",
+    "iter"
+  ],
+  "draw_order": "holdout -> iter -> smoke",
+  "tasks": [
+    {
+      "suite_id": "smoke",
+      "row_index": 40,
+      "question_id": 40,
+      "db_id": "california_schools",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 60,
+      "question_id": 60,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 119,
+      "question_id": 119,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 123,
+      "question_id": 123,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 240,
+      "question_id": 240,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 259,
+      "question_id": 259,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 273,
+      "question_id": 273,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 291,
+      "question_id": 291,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 390,
+      "question_id": 390,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 405,
+      "question_id": 405,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 496,
+      "question_id": 496,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 575,
+      "question_id": 575,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 637,
+      "question_id": 637,
+      "db_id": "codebase_community",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 696,
+      "question_id": 696,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 748,
+      "question_id": 748,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 762,
+      "question_id": 762,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 820,
+      "question_id": 820,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 894,
+      "question_id": 894,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 983,
+      "question_id": 983,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 985,
+      "question_id": 985,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1063,
+      "question_id": 1063,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1080,
+      "question_id": 1080,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1165,
+      "question_id": 1165,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1246,
+      "question_id": 1246,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1249,
+      "question_id": 1249,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1295,
+      "question_id": 1295,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1322,
+      "question_id": 1322,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1367,
+      "question_id": 1367,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1393,
+      "question_id": 1393,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "smoke",
+      "row_index": 1528,
+      "question_id": 1528,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    }
+  ]
+}

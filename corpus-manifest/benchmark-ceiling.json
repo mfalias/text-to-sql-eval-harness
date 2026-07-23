@@ -1,0 +1,49 @@
+{
+  "_comment": [
+    "Tasks that NO system can score 1 on at BIRD's default settings, including",
+    "a system that emits the gold SQL verbatim. Their gold queries exceed the",
+    "official 30s func_timeout, so both the prediction and the gold time out and",
+    "the task scores 0 regardless of what was predicted.",
+    "",
+    "This is a property of the benchmark, not of any model. Tasks listed here",
+    "are excluded from the scorable denominator and reported separately, so a",
+    "model is never charged for a task it could not have passed.",
+    "",
+    "Single source of truth: suite manifests annotate FROM this file. Evidence",
+    "and method in docs/parity.md; the sweep that found them is",
+    "scripts/sweep_gold_runtime.py, output runs/gold-runtime-sweep.json."
+  ],
+  "release": "dev_20240627",
+  "official_timeout_s": 30.0,
+  "discovered": "2026-07-23",
+  "method": "scripts/sweep_gold_runtime.py — all 1534 full-dev gold queries executed standalone against the official 30s budget",
+  "sweep_summary": {
+    "n": 1534,
+    "timeouts": 2,
+    "other_execution_errors": 0,
+    "median_ms": 2,
+    "p95_ms": 1184
+  },
+  "tasks": [
+    {
+      "question_id": 518,
+      "row_index": 518,
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "measured_runtime_s": 277.9,
+      "completes_given_time": true,
+      "reason": "gold query needs ~278s, ~9x BIRD's 30s default timeout"
+    },
+    {
+      "question_id": 701,
+      "row_index": 701,
+      "db_id": "codebase_community",
+      "difficulty": "challenging",
+      "measured_runtime_s": 272.3,
+      "completes_given_time": true,
+      "returns": "0.6644518272425249",
+      "reason": "gold query needs ~272s, ~9x BIRD's 30s default timeout"
+    }
+  ],
+  "measurement_caveat": "Runtimes measured on a machine concurrently running an unrelated training job at ~25% CPU. The ~9x margin makes the classification robust; treat the absolute seconds as order-of-magnitude. p95 of all other golds is 1.18s, so nothing else is near the boundary."
+}

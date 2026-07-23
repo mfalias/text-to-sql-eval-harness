@@ -1,4 +1,4 @@
-.PHONY: help corpus verify-corpus install test lint
+.PHONY: help corpus verify-corpus suites parity install test lint
 
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
@@ -11,6 +11,12 @@ corpus:  ## fetch the BIRD corpora into data/ (not committed)
 
 verify-corpus:  ## re-checksum data/ against corpus-manifest/
 	./scripts/fetch_corpus.sh --verify-only
+
+suites:  ## rebuild the frozen suite manifests (deterministic)
+	./.venv/bin/python scripts/build_suites.py
+
+parity:  ## check our scorer against BIRD's evaluation.py
+	./.venv/bin/python scripts/check_parity.py --suite parity-full
 
 test:  ## run the test suite
 	pytest -q

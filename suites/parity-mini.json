@@ -5,7 +5,22 @@
   "seed": 20260723,
   "n": 500,
   "content_sha256": "5f8453f1b0f954952f834e689e57d164f3c513639a671c7e2b0d3c16c86513be",
-  "notes": "SECONDARY parity pass \u2014 all 500 records. Harder than full dev (20% challenging vs 9.5%), so it pressures more comparison edge cases. Cannot substitute for parity-full: different databases for 5 of 11 db_ids and different gold for 13 of 500 shared question_ids.",
+  "notes": "SECONDARY parity pass - all 500 records. Harder than full dev (20% challenging vs 9.5%), so it pressures more comparison edge cases. Cannot substitute for parity-full: different databases for 5 of 11 db_ids and different gold for 13 of 500 shared question_ids.",
+  "benchmark_ceiling": [
+    {
+      "row_index": 340,
+      "question_id": 701,
+      "db_id": "codebase_community",
+      "reason": "gold query needs ~272s, ~9x BIRD's 30s default timeout"
+    },
+    {
+      "row_index": 393,
+      "question_id": 518,
+      "db_id": "card_games",
+      "reason": "gold query needs ~278s, ~9x BIRD's 30s default timeout"
+    }
+  ],
+  "scorable_n": 498,
   "tasks": [
     {
       "suite_id": "parity-mini",

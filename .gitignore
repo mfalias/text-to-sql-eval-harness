@@ -14,6 +14,9 @@ data/
 # Run records, replay cache, reports — regenerable, and traces contain full
 # request/response bodies (prompts, model outputs) that should not be public
 # by accident.
+# (no trailing comments on pattern lines — .gitignore treats them as literal
+# text and the pattern silently stops matching)
+# Working output. evidence/ holds the small, committed subset that backs docs/.
 runs/
 cache/
 reports/

@@ -1,0 +1,2131 @@
+{
+  "suite_id": "holdout",
+  "source": "dev.json",
+  "release": "dev_20240627",
+  "seed": 20260723,
+  "n": 300,
+  "content_sha256": "557a35dfc2d156f291dddac719b4523ab217ee3a5a080c87d41104b4ac8f756e",
+  "notes": "NEVER touched during development. Reserved for milestone runs only; every use must be logged in docs/holdout-log.md with date and reason. Exists because project 1's segmentation validation set was used for checkpoint selection and so never yielded a clean generalisation estimate \u2014 this is the structural fix for that.",
+  "benchmark_ceiling": [
+    {
+      "row_index": 518,
+      "question_id": 518,
+      "db_id": "card_games",
+      "reason": "gold query needs ~278s, ~9x BIRD's 30s default timeout"
+    },
+    {
+      "row_index": 701,
+      "question_id": 701,
+      "db_id": "codebase_community",
+      "reason": "gold query needs ~272s, ~9x BIRD's 30s default timeout"
+    }
+  ],
+  "scorable_n": 298,
+  "disjoint_from": [
+    "iter",
+    "smoke"
+  ],
+  "draw_order": "holdout -> iter -> smoke",
+  "tasks": [
+    {
+      "suite_id": "holdout",
+      "row_index": 7,
+      "question_id": 7,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 11,
+      "question_id": 11,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 12,
+      "question_id": 12,
+      "db_id": "california_schools",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 13,
+      "question_id": 13,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 15,
+      "question_id": 15,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 18,
+      "question_id": 18,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 20,
+      "question_id": 20,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 25,
+      "question_id": 25,
+      "db_id": "california_schools",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 35,
+      "question_id": 35,
+      "db_id": "california_schools",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 37,
+      "question_id": 37,
+      "db_id": "california_schools",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 38,
+      "question_id": 38,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 45,
+      "question_id": 45,
+      "db_id": "california_schools",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 49,
+      "question_id": 49,
+      "db_id": "california_schools",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 62,
+      "question_id": 62,
+      "db_id": "california_schools",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 63,
+      "question_id": 63,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 66,
+      "question_id": 66,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 75,
+      "question_id": 75,
+      "db_id": "california_schools",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 87,
+      "question_id": 87,
+      "db_id": "california_schools",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 103,
+      "question_id": 103,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 112,
+      "question_id": 112,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 114,
+      "question_id": 114,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 117,
+      "question_id": 117,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 118,
+      "question_id": 118,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 121,
+      "question_id": 121,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 125,
+      "question_id": 125,
+      "db_id": "financial",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 126,
+      "question_id": 126,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 129,
+      "question_id": 129,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 131,
+      "question_id": 131,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 138,
+      "question_id": 138,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 141,
+      "question_id": 141,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 149,
+      "question_id": 149,
+      "db_id": "financial",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 153,
+      "question_id": 153,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 157,
+      "question_id": 157,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 159,
+      "question_id": 159,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 162,
+      "question_id": 162,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 163,
+      "question_id": 163,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 169,
+      "question_id": 169,
+      "db_id": "financial",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 183,
+      "question_id": 183,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 188,
+      "question_id": 188,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 189,
+      "question_id": 189,
+      "db_id": "financial",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 190,
+      "question_id": 190,
+      "db_id": "financial",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 196,
+      "question_id": 196,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 198,
+      "question_id": 198,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 201,
+      "question_id": 201,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 202,
+      "question_id": 202,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 203,
+      "question_id": 203,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 213,
+      "question_id": 213,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 216,
+      "question_id": 216,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 225,
+      "question_id": 225,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 227,
+      "question_id": 227,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 231,
+      "question_id": 231,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 232,
+      "question_id": 232,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 239,
+      "question_id": 239,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 243,
+      "question_id": 243,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 244,
+      "question_id": 244,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 247,
+      "question_id": 247,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 249,
+      "question_id": 249,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 257,
+      "question_id": 257,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 258,
+      "question_id": 258,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 270,
+      "question_id": 270,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 275,
+      "question_id": 275,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 277,
+      "question_id": 277,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 303,
+      "question_id": 303,
+      "db_id": "toxicology",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 306,
+      "question_id": 306,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 307,
+      "question_id": 307,
+      "db_id": "toxicology",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 308,
+      "question_id": 308,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 309,
+      "question_id": 309,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 316,
+      "question_id": 316,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 318,
+      "question_id": 318,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 323,
+      "question_id": 323,
+      "db_id": "toxicology",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 340,
+      "question_id": 340,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 349,
+      "question_id": 349,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 352,
+      "question_id": 352,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 357,
+      "question_id": 357,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 379,
+      "question_id": 379,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 385,
+      "question_id": 385,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 388,
+      "question_id": 388,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 400,
+      "question_id": 400,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 402,
+      "question_id": 402,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 409,
+      "question_id": 409,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 410,
+      "question_id": 410,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 413,
+      "question_id": 413,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 416,
+      "question_id": 416,
+      "db_id": "card_games",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 418,
+      "question_id": 418,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 423,
+      "question_id": 423,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 426,
+      "question_id": 426,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 431,
+      "question_id": 431,
+      "db_id": "card_games",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 436,
+      "question_id": 436,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 437,
+      "question_id": 437,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 443,
+      "question_id": 443,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 445,
+      "question_id": 445,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 456,
+      "question_id": 456,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 457,
+      "question_id": 457,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 461,
+      "question_id": 461,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 462,
+      "question_id": 462,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 469,
+      "question_id": 469,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 472,
+      "question_id": 472,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 476,
+      "question_id": 476,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 478,
+      "question_id": 478,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 503,
+      "question_id": 503,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 506,
+      "question_id": 506,
+      "db_id": "card_games",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 518,
+      "question_id": 518,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 521,
+      "question_id": 521,
+      "db_id": "card_games",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 522,
+      "question_id": 522,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 525,
+      "question_id": 525,
+      "db_id": "card_games",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 527,
+      "question_id": 527,
+      "db_id": "card_games",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 532,
+      "question_id": 532,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 535,
+      "question_id": 535,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 545,
+      "question_id": 545,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 567,
+      "question_id": 567,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 581,
+      "question_id": 581,
+      "db_id": "codebase_community",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 585,
+      "question_id": 585,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 586,
+      "question_id": 586,
+      "db_id": "codebase_community",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 592,
+      "question_id": 592,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 605,
+      "question_id": 605,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 607,
+      "question_id": 607,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 613,
+      "question_id": 613,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 618,
+      "question_id": 618,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 620,
+      "question_id": 620,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 625,
+      "question_id": 625,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 631,
+      "question_id": 631,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 632,
+      "question_id": 632,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 642,
+      "question_id": 642,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 644,
+      "question_id": 644,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 654,
+      "question_id": 654,
+      "db_id": "codebase_community",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 657,
+      "question_id": 657,
+      "db_id": "codebase_community",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 664,
+      "question_id": 664,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 670,
+      "question_id": 670,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 671,
+      "question_id": 671,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 672,
+      "question_id": 672,
+      "db_id": "codebase_community",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 675,
+      "question_id": 675,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 685,
+      "question_id": 685,
+      "db_id": "codebase_community",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 692,
+      "question_id": 692,
+      "db_id": "codebase_community",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 695,
+      "question_id": 695,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 701,
+      "question_id": 701,
+      "db_id": "codebase_community",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 703,
+      "question_id": 703,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 705,
+      "question_id": 705,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 711,
+      "question_id": 711,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 713,
+      "question_id": 713,
+      "db_id": "codebase_community",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 717,
+      "question_id": 717,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 724,
+      "question_id": 724,
+      "db_id": "superhero",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 727,
+      "question_id": 727,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 728,
+      "question_id": 728,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 730,
+      "question_id": 730,
+      "db_id": "superhero",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 734,
+      "question_id": 734,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 741,
+      "question_id": 741,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 742,
+      "question_id": 742,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 743,
+      "question_id": 743,
+      "db_id": "superhero",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 750,
+      "question_id": 750,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 761,
+      "question_id": 761,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 764,
+      "question_id": 764,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 766,
+      "question_id": 766,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 778,
+      "question_id": 778,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 783,
+      "question_id": 783,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 792,
+      "question_id": 792,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 796,
+      "question_id": 796,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 798,
+      "question_id": 798,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 808,
+      "question_id": 808,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 811,
+      "question_id": 811,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 812,
+      "question_id": 812,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 818,
+      "question_id": 818,
+      "db_id": "superhero",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 823,
+      "question_id": 823,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 832,
+      "question_id": 832,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 841,
+      "question_id": 841,
+      "db_id": "superhero",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 845,
+      "question_id": 845,
+      "db_id": "superhero",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 849,
+      "question_id": 849,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 853,
+      "question_id": 853,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 860,
+      "question_id": 860,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 864,
+      "question_id": 864,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 865,
+      "question_id": 865,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 879,
+      "question_id": 879,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 881,
+      "question_id": 881,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 897,
+      "question_id": 897,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 899,
+      "question_id": 899,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 901,
+      "question_id": 901,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 913,
+      "question_id": 913,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 914,
+      "question_id": 914,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 915,
+      "question_id": 915,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 926,
+      "question_id": 926,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 939,
+      "question_id": 939,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 943,
+      "question_id": 943,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 944,
+      "question_id": 944,
+      "db_id": "formula_1",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 947,
+      "question_id": 947,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 949,
+      "question_id": 949,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 954,
+      "question_id": 954,
+      "db_id": "formula_1",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 964,
+      "question_id": 964,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 969,
+      "question_id": 969,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 976,
+      "question_id": 976,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 982,
+      "question_id": 982,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 989,
+      "question_id": 989,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 991,
+      "question_id": 991,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 994,
+      "question_id": 994,
+      "db_id": "formula_1",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1000,
+      "question_id": 1000,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1004,
+      "question_id": 1004,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1007,
+      "question_id": 1007,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1011,
+      "question_id": 1011,
+      "db_id": "formula_1",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1013,
+      "question_id": 1013,
+      "db_id": "formula_1",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1019,
+      "question_id": 1019,
+      "db_id": "formula_1",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1020,
+      "question_id": 1020,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1024,
+      "question_id": 1024,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1028,
+      "question_id": 1028,
+      "db_id": "european_football_2",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1032,
+      "question_id": 1032,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1037,
+      "question_id": 1037,
+      "db_id": "european_football_2",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1049,
+      "question_id": 1049,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1050,
+      "question_id": 1050,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1056,
+      "question_id": 1056,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1057,
+      "question_id": 1057,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1068,
+      "question_id": 1068,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1075,
+      "question_id": 1075,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1084,
+      "question_id": 1084,
+      "db_id": "european_football_2",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1087,
+      "question_id": 1087,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1089,
+      "question_id": 1089,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1091,
+      "question_id": 1091,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1099,
+      "question_id": 1099,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1113,
+      "question_id": 1113,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1114,
+      "question_id": 1114,
+      "db_id": "european_football_2",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1116,
+      "question_id": 1116,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1118,
+      "question_id": 1118,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1125,
+      "question_id": 1125,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1129,
+      "question_id": 1129,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1131,
+      "question_id": 1131,
+      "db_id": "european_football_2",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1136,
+      "question_id": 1136,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1141,
+      "question_id": 1141,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1148,
+      "question_id": 1148,
+      "db_id": "european_football_2",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1158,
+      "question_id": 1158,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1160,
+      "question_id": 1160,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1163,
+      "question_id": 1163,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1169,
+      "question_id": 1169,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1175,
+      "question_id": 1175,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1176,
+      "question_id": 1176,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1181,
+      "question_id": 1181,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1184,
+      "question_id": 1184,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1191,
+      "question_id": 1191,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1197,
+      "question_id": 1197,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1201,
+      "question_id": 1201,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1202,
+      "question_id": 1202,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1205,
+      "question_id": 1205,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1213,
+      "question_id": 1213,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1222,
+      "question_id": 1222,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1229,
+      "question_id": 1229,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1230,
+      "question_id": 1230,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1239,
+      "question_id": 1239,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1247,
+      "question_id": 1247,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1260,
+      "question_id": 1260,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1268,
+      "question_id": 1268,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1271,
+      "question_id": 1271,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1273,
+      "question_id": 1273,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1277,
+      "question_id": 1277,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1283,
+      "question_id": 1283,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1293,
+      "question_id": 1293,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1298,
+      "question_id": 1298,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1299,
+      "question_id": 1299,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1302,
+      "question_id": 1302,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1304,
+      "question_id": 1304,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1308,
+      "question_id": 1308,
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1315,
+      "question_id": 1315,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1318,
+      "question_id": 1318,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1333,
+      "question_id": 1333,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1342,
+      "question_id": 1342,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1346,
+      "question_id": 1346,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1357,
+      "question_id": 1357,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1361,
+      "question_id": 1361,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1366,
+      "question_id": 1366,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1374,
+      "question_id": 1374,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1379,
+      "question_id": 1379,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1388,
+      "question_id": 1388,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1390,
+      "question_id": 1390,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1394,
+      "question_id": 1394,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1395,
+      "question_id": 1395,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1397,
+      "question_id": 1397,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1398,
+      "question_id": 1398,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1403,
+      "question_id": 1403,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1412,
+      "question_id": 1412,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1418,
+      "question_id": 1418,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1421,
+      "question_id": 1421,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1422,
+      "question_id": 1422,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1423,
+      "question_id": 1423,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1427,
+      "question_id": 1427,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1429,
+      "question_id": 1429,
+      "db_id": "student_club",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1441,
+      "question_id": 1441,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1444,
+      "question_id": 1444,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1445,
+      "question_id": 1445,
+      "db_id": "student_club",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1449,
+      "question_id": 1449,
+      "db_id": "student_club",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1457,
+      "question_id": 1457,
+      "db_id": "student_club",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1460,
+      "question_id": 1460,
+      "db_id": "student_club",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1471,
+      "question_id": 1471,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1474,
+      "question_id": 1474,
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1476,
+      "question_id": 1476,
+      "db_id": "debit_card_specializing",
+      "difficulty": "challenging"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1484,
+      "question_id": 1484,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1490,
+      "question_id": 1490,
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1492,
+      "question_id": 1492,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1493,
+      "question_id": 1493,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1497,
+      "question_id": 1497,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1504,
+      "question_id": 1504,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1505,
+      "question_id": 1505,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1506,
+      "question_id": 1506,
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1508,
+      "question_id": 1508,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1511,
+      "question_id": 1511,
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1516,
+      "question_id": 1516,
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate"
+    },
+    {
+      "suite_id": "holdout",
+      "row_index": 1526,
+      "question_id": 1526,
+      "db_id": "debit_card_specializing",
+      "difficulty": "challenging"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "budget_s": 30.0,
+  "n": 1534,
+  "timeouts": [
+    {
+      "row_index": 518,
+      "question_id": 518,
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "error": "timeout (budget 30.0s)"
+    },
+    {
+      "row_index": 701,
+      "question_id": 701,
+      "db_id": "codebase_community",
+      "difficulty": "challenging",
+      "error": "timeout (budget 30.0s)"
+    }
+  ],
+  "errors": []
+}

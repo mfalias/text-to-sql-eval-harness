@@ -104,3 +104,106 @@ def test_mini_dev_question_id_is_not_unique():
     assert len(tasks) == 500
     assert len({t.row_index for t in tasks}) == 500
     assert len({t.question_id for t in tasks}) == 498
+
+
+# --- disjoint partitioning ---------------------------------------------------
+
+
+def test_partition_is_disjoint_and_exact():
+    from tsql_eval.corpus.suites import stratified_partition
+
+    recs = _records(n_db=3, n_diff=3, per_cell=40)
+    parts = stratified_partition(
+        recs, [("a", 90, 2), ("b", 60, 2), ("c", 30, 0)], seed=1
+    )
+    assert [len(parts[k]) for k in ("a", "b", "c")] == [90, 60, 30]
+    seen: set[int] = set()
+    for tasks in parts.values():
+        idxs = {t.row_index for t in tasks}
+        assert not (idxs & seen), "suites overlap"
+        seen |= idxs
+    assert len(seen) == 180
+
+
+def test_partition_is_deterministic():
+    from tsql_eval.corpus.suites import stratified_partition
+
+    recs = _records(per_cell=40)
+    spec = [("a", 90, 2), ("b", 60, 2)]
+    p1 = stratified_partition(recs, spec, seed=5)
+    p2 = stratified_partition(recs, spec, seed=5)
+    for k in p1:
+        assert [t.row_index for t in p1[k]] == [t.row_index for t in p2[k]]
+
+
+def test_earlier_suites_are_unaffected_by_later_ones():
+    """Holdout draws first so resizing `iter` later cannot disturb it."""
+    from tsql_eval.corpus.suites import stratified_partition
+
+    recs = _records(per_cell=40)
+    a1 = stratified_partition(recs, [("hold", 90, 2), ("iter", 60, 2)], seed=5)["hold"]
+    a2 = stratified_partition(recs, [("hold", 90, 2), ("iter", 30, 2)], seed=5)["hold"]
+    assert [t.row_index for t in a1] == [t.row_index for t in a2]
+
+
+def test_ceiling_annotation_does_not_change_content_hash(tmp_path):
+    """So annotating a manifest cannot invalidate run records that cite its hash."""
+    recs = _records()
+    tasks = stratified_sample(recs, suite_id="s", n=60, seed=7)
+    plain = write_manifest(tasks, tmp_path / "a.json", source="x", release="r", seed=7)
+    marked = write_manifest(
+        tasks,
+        tmp_path / "b.json",
+        source="x",
+        release="r",
+        seed=7,
+        ceiling={tasks[0].question_id: {"reason": "slow gold"}},
+    )
+    assert plain == marked
+    doc = json.load(open(tmp_path / "b.json"))
+    assert len(doc["benchmark_ceiling"]) == 1
+    assert doc["scorable_n"] == len(tasks) - 1
+
+
+# --- the committed suites ----------------------------------------------------
+
+_COMMITTED = ("holdout", "iter", "smoke")
+
+
+@pytest.mark.skipif(
+    not (ROOT / "suites/holdout.json").exists(), reason="suites not built"
+)
+def test_committed_suites_are_mutually_disjoint():
+    sets = {}
+    for s in _COMMITTED:
+        _, tasks = read_manifest(ROOT / f"suites/{s}.json")
+        sets[s] = {t.row_index for t in tasks}
+    assert not sets["holdout"] & sets["iter"]
+    assert not sets["holdout"] & sets["smoke"]
+    assert not sets["iter"] & sets["smoke"]
+
+
+@pytest.mark.skipif(
+    not (ROOT / "suites/holdout.json").exists(), reason="suites not built"
+)
+@pytest.mark.parametrize("suite,n", [("holdout", 300), ("iter", 200), ("smoke", 30)])
+def test_committed_suite_shape(suite, n):
+    doc, tasks = read_manifest(ROOT / f"suites/{suite}.json")
+    assert doc["n"] == n == len(tasks)
+    assert len({t.row_index for t in tasks}) == n
+    assert len({t.db_id for t in tasks}) == 11, "every database must appear"
+
+
+@pytest.mark.skipif(
+    not (ROOT / "suites/holdout.json").exists(), reason="suites not built"
+)
+def test_ceiling_tasks_are_marked_wherever_they_appear():
+    """qid 518 and 701 can never be scored 1 — no suite may count them."""
+    ceiling_qids = {518, 701}
+    for s in _COMMITTED + ("parity-full", "parity-mini"):
+        p = ROOT / f"suites/{s}.json"
+        doc, tasks = read_manifest(p)
+        present = {t.question_id for t in tasks} & ceiling_qids
+        marked = {m["question_id"] for m in doc["benchmark_ceiling"]}
+        assert marked == present, f"{s}: marked {marked} but contains {present}"
+        assert doc["scorable_n"] == doc["n"] - len(marked)

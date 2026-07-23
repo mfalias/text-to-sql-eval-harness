@@ -5,7 +5,16 @@
   "seed": 20260723,
   "n": 220,
   "content_sha256": "9486ec7641642d16c20f8b57fe926a77769d460c265c92614e73c76dce13be73",
-  "notes": "PRIMARY evaluation.py parity sample. Drawn from full dev because full dev is the suite the headline number is quoted from. Stratified over (db_id x difficulty) with a floor of 4 per cell: parity is about exercising the scorer's comparison edge cases, so coverage breadth beats reproducing dev's 60%-simple mix.",
+  "notes": "PRIMARY evaluation.py parity sample. Drawn from full dev because full dev is the suite the headline number is quoted from. Stratified over (db_id x difficulty) with a floor of 4 per cell: parity is about exercising the scorer's comparison edge cases, so coverage breadth beats reproducing dev's 60%-simple mix. Scorer fixture, not a model-evaluation suite \u2014 overlap with holdout/iter/smoke is not contamination, since no model or prompt decision depends on it.",
+  "benchmark_ceiling": [
+    {
+      "row_index": 701,
+      "question_id": 701,
+      "db_id": "codebase_community",
+      "reason": "gold query needs ~272s, ~9x BIRD's 30s default timeout"
+    }
+  ],
+  "scorable_n": 219,
   "tasks": [
     {
       "suite_id": "parity-full",
