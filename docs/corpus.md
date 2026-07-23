@@ -8,22 +8,34 @@ came from.**
 
 | | **Full dev** | **Mini-Dev** |
 |---|---|---|
-| Role | **Primary / headline suite** | **Parity fixture only** |
+| Role | **Primary / headline suite** | **Secondary check** |
 | Size | 1,534 question–SQL pairs | 500 SELECT-only pairs (11 databases) |
-| Source | `dev.zip` from bird-bench.github.io | `birdsql/bird_mini_dev` (HF) / `bird-bench/mini_dev` (GitHub) |
-| Used for | Any number quoted anywhere | Checking this harness against `evaluation.py` |
-| Suite ID | `full` (and `smoke` / `iter` / `holdout` drawn from it) | `mini-dev` |
+| Source | `dev.zip` from bird-bench.github.io | `minidev.zip` / `bird-bench/mini_dev` (GitHub) |
+| Used for | Any number quoted anywhere; **primary `evaluation.py` parity** | Cheaper secondary parity pass; edge-case pressure |
+| Suite ID | `full` (and `smoke` / `iter` / `holdout` / `parity` drawn from it) | `mini-dev` |
 
 **Why full dev is primary.** Comparability with published leaderboard numbers
 is a core reason for choosing BIRD at all. Full dev plays the role an external
 reference number should: it says whether the pipeline is broadly right,
 independently of anything this repo self-reports.
 
-**Why Mini-Dev is only a fixture.** It is an *official* 500-item subset, which
-is the whole point — a self-drawn sample proves nothing about a scorer's edge
-cases, because the same code chose the tasks and scored them. Mini-Dev lets the
-parity check against `evaluation.py` run cheaply and repeatedly without a full
-run each time.
+## Where the parity check runs, and why
+
+**Primary: a ≥200-task stratified sample of full dev.** Parity has to hold on
+the suite the number is quoted from. A scorer that agrees with `evaluation.py`
+on some other data has demonstrated nothing about the figure actually being
+reported.
+
+**Secondary: Mini-Dev.** Cheap, and *usefully harder* — 20% challenging against
+full dev's 9.5% — so it puts more pressure on exactly the places a result-set
+comparison breaks: multi-column aggregates, NULL ordering, float tolerance,
+duplicate rows.
+
+**Secondary cannot substitute for primary.** Mini-Dev is not a subset view of
+full dev; it is different data (see below — different databases for 5 of 11
+IDs, different gold for 13 of 500 shared `question_id`s). Passing Mini-Dev and
+failing full dev is a live possibility, and full dev is the one that would be
+wrong. Run both; gate on full dev.
 
 ## Rules that keep the two apart
 

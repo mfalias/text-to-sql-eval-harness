@@ -28,9 +28,12 @@ fallback, so the same suite can be run across models under identical conditions.
 
 Two BIRD corpora, used for different things and never conflated:
 
-- **Full dev** (1,534 pairs) — the primary suite. Everything quoted comes from here.
-- **Mini-Dev** (500 SELECT-only pairs) — a fixture for the `evaluation.py`
-  parity check only.
+- **Full dev** (1,534 pairs) — the primary suite. Everything quoted comes from
+  here, including the primary `evaluation.py` parity check.
+- **Mini-Dev** (500 SELECT-only pairs) — a cheaper secondary parity pass. It is
+  harder than full dev (20% challenging vs 9.5%), so it pressures more
+  comparison edge cases — but it is *different data*, not a subset, so it
+  cannot stand in for parity on full dev.
 
 **The databases are not committed.** `data/` is gitignored; fetch them yourself:
 
