@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------------------
+# Corpus — NEVER committed.
+# BIRD databases are large, redistributable only under the upstream licence,
+# and re-fetchable. Checksums live in corpus-manifest/ so a later fetch can be
+# verified identical; the data itself does not enter git history.
+# ---------------------------------------------------------------------------
+data/
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.tar.gz
+
+# Run records, replay cache, reports — regenerable, and traces contain full
+# request/response bodies (prompts, model outputs) that should not be public
+# by accident.
+runs/
+cache/
+reports/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
