@@ -18,7 +18,27 @@ MANIFEST_DIR="$REPO_ROOT/corpus-manifest"
 # on 2026-07-23. If this 404s, DO NOT guess a replacement URL — check the site,
 # because the project has moved hosting and re-cut the dev split before.
 DEV_URL="https://bird-bench.oss-cn-beijing.aliyuncs.com/dev.zip"
+
+# Mini-Dev's DATA is not in the git repo — that repo carries only a pointer
+# README. The archive is a separate ~763MB download. The repo is still worth
+# cloning for the official evaluation scripts we check parity against.
+MINI_DEV_URL="https://bird-bench.oss-cn-beijing.aliyuncs.com/minidev.zip"
 MINI_DEV_REPO="https://github.com/bird-bench/mini_dev.git"
+
+# The Aliyun origin drops long transfers (observed: curl 56 at 96% of a 763MB
+# file, twenty minutes in). Always resume rather than restart — `-C -` plus
+# --retry-all-errors, which unlike bare --retry also retries a mid-body recv
+# failure. Without -C -, a retry restarts from zero and can loop indefinitely.
+fetch() {
+  local url="$1" out="$2"
+  if [[ -f "$out" ]]; then
+    echo "$(basename "$out") already present — skipping"
+    return 0
+  fi
+  echo "fetching $(basename "$out") from $url"
+  curl -fL -C - --retry 5 --retry-delay 5 --retry-all-errors -o "$out.part" "$url"
+  mv "$out.part" "$out"
+}
 
 mkdir -p "$RAW" "$EXTRACTED" "$MANIFEST_DIR"
 
@@ -40,21 +60,18 @@ if [[ "${1:-}" == "--verify-only" ]]; then
   exit 0
 fi
 
-# ---- full dev -------------------------------------------------------------
-if [[ ! -f "$RAW/dev.zip" ]]; then
-  echo "fetching full dev from $DEV_URL"
-  curl -fL --retry 3 --retry-delay 5 -o "$RAW/dev.zip.part" "$DEV_URL"
-  mv "$RAW/dev.zip.part" "$RAW/dev.zip"
-else
-  echo "dev.zip already present — skipping download"
-fi
+# ---- full dev (primary suite) --------------------------------------------
+fetch "$DEV_URL" "$RAW/dev.zip"
 
 # ---- mini-dev (parity fixture only; see docs/corpus.md) -------------------
+fetch "$MINI_DEV_URL" "$RAW/minidev.zip"
+
+# Official evaluation scripts — what we check our scorer against.
 if [[ ! -d "$RAW/mini_dev" ]]; then
-  echo "fetching Mini-Dev from $MINI_DEV_REPO"
+  echo "cloning Mini-Dev repo (evaluation scripts) from $MINI_DEV_REPO"
   git clone --depth 1 "$MINI_DEV_REPO" "$RAW/mini_dev"
 else
-  echo "mini_dev already present — skipping clone"
+  echo "mini_dev repo already present — skipping clone"
 fi
 
 echo

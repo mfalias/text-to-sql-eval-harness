@@ -36,11 +36,65 @@ run each time.
    `mini_dev_sqlite_gold.sql`) and record which one. Scoring against another
    variant's gold is precisely the class of silent error the parity work exists
    to catch.
-4. Mini-Dev **v2 adds 270 CRUD (INSERT/UPDATE/DELETE) instances**, for 780
-   total. This harness is **SELECT-only and opens databases read-only**, so the
-   CRUD instances are **out of scope** and are excluded at load time by an
-   explicit filter — not by assuming the file contains only SELECTs. The
-   `mini-dev` suite is the **500 SELECT-only** instances.
+4. Mini-Dev **V2 adds 270 CRUD instances**, for 780 total. This harness is
+   SELECT-only and opens databases read-only, so CRUD instances are **out of
+   scope**, excluded at load time by an explicit filter — not by assuming the
+   file contains only SELECTs. (The `minidev.zip` archive we fetched is **V1,
+   500 SELECT-only**, verified: leading verbs are 494 `SELECT` + 6 `WITH`, no
+   CRUD. The filter stays anyway — V2 is what the URL will eventually serve.)
+5. **Never resolve a database by name across suites.** See below — five of the
+   eleven database *files* differ between the two corpora.
+
+## ⚠️ The two corpora are not the same data
+
+Measured on the downloads recorded below, not assumed from documentation.
+
+**(a) Five of eleven databases differ, byte-for-byte, under identical
+filenames:** `california_schools`, `european_football_2`, `formula_1`,
+`thrombosis_prediction`, `toxicology`. The other six are identical.
+
+This is not a packaging artefact. `toxicology` has the **same schema but
+materially less data** in Mini-Dev:
+
+| table | full dev | Mini-Dev |
+|---|---|---|
+| `atom` | 12,333 | 9,111 |
+| `bond` | 12,379 | 9,156 |
+| `connected` | 24,758 | 18,312 |
+
+So the *same question* run against the *same-named database* returns a
+*different answer* depending on which corpus supplied the file. Mini-Dev's gold
+was written against Mini-Dev's databases.
+
+**Consequence for the harness: database identity is bound to the suite.** A
+task carries a `(suite_id, db_id)` pair, and the database path is resolved from
+both. A single by-name database pool is a silent-wrong-answer bug, not a
+convenience.
+
+**(b) 13 of 500 gold statements differ from full dev's gold for the same
+`question_id`** (2.6%). A mix of cosmetic whitespace, dialect-portability edits
+(`SUBSTR` → `SUBSTRING`), and genuine semantic rewrites. **Score Mini-Dev
+predictions against Mini-Dev gold**, never against full dev's.
+
+**(c) `question_id` is not a unique key in Mini-Dev.** 500 records, **498
+unique IDs** — `question_id` 137 and 138 each appear twice (duplicate questions
+in `financial`). Keying a run by `question_id` silently drops two tasks and
+makes the denominator wrong. Key by `(suite_id, row_index)`; treat
+`question_id` as a foreign key into full dev, not as an identity.
+
+**(d) Mini-Dev is deliberately much harder than full dev.** It is not a random
+sample:
+
+| | simple | moderate | challenging |
+|---|---|---|---|
+| full dev (1,534) | 925 (60%) | 464 (30%) | 145 (9.5%) |
+| Mini-Dev (500) | 148 (30%) | 250 (50%) | 102 (20%) |
+
+Mini-Dev holds **70% of all `challenging` items in dev** (102 of 145). **A
+Mini-Dev accuracy figure will read substantially lower than a full-dev figure
+for the same system**, purely from mix. Anyone who quotes one as the other is
+reporting a wrong number, and the error is large and one-directional. This is
+the concrete reason for rule 1.
 
 ## Comparing against a published number
 
@@ -72,6 +126,18 @@ does **not** serve it. Two consequences:
 2. If a later re-fetch of the same URL yields different bytes, the checksum
    mismatch is the signal that upstream re-cut the split. That is what
    `corpus-manifest/` is for — it is not bookkeeping, it is the tripwire.
+
+**Mini-Dev** fetched the same day from
+`https://bird-bench.oss-cn-beijing.aliyuncs.com/minidev.zip` (763 MB). Unpacks
+to `minidev/MINIDEV/` dated **June 2024** — i.e. the URL serves **V1 (500
+SELECT-only)**, not the V2 (780, +270 CRUD, +18 databases) announced in the
+repository for July 2025. The archive also carries `MINIDEV_mysql/` and
+`MINIDEV_postgresql/` variants, which this project does not use.
+
+*Fetch note:* the Aliyun origin dropped the connection at 96% after ~20
+minutes. `scripts/fetch_corpus.sh` uses `curl -C - --retry-all-errors` so a
+retry resumes rather than restarting; the resumed archive passed `unzip -t`
+(all CRCs valid) before being checksummed.
 
 Verified contents of `dev_20240627`:
 
