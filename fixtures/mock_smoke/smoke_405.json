@@ -1,0 +1,68 @@
+{
+  "scenario": "hallucinated-column",
+  "task_key": "smoke:405",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 530,
+        "output_tokens": 21,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 590,
+        "output_tokens": 42,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "submit_sql",
+          "input": {
+            "sql": "SELECT no_such_column FROM \"cards\""
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 4822,
+        "output_tokens": 31,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

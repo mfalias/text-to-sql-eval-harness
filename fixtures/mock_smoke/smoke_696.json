@@ -1,0 +1,83 @@
+{
+  "scenario": "rate-limit-retry",
+  "task_key": "smoke:696",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 510,
+        "output_tokens": 21,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      },
+      "attempts": [
+        {
+          "outcome": "error",
+          "error_type": "RateLimitError",
+          "http_status": 429,
+          "retry_after_s": 1.0,
+          "latency_ms": 5.0
+        },
+        {
+          "outcome": "ok",
+          "latency_ms": 8.0
+        }
+      ]
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 578,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "submit_sql",
+          "input": {
+            "sql": "SELECT COUNT(Id) FROM tags WHERE TagName = 'careers'"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2883,
+        "output_tokens": 35,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

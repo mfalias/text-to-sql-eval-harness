@@ -1,0 +1,230 @@
+{
+  "scenario": "turn-cap",
+  "task_key": "smoke:637",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 528,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2833,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5138,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_3",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 7443,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_4",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 9748,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_5",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 12053,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_6",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 14358,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_7",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "badges",
+              "comments",
+              "postHistory",
+              "postLinks",
+              "posts",
+              "tags",
+              "users",
+              "votes"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16663,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

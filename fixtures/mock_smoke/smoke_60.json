@@ -1,0 +1,86 @@
+{
+  "scenario": "hallucinated-table-recovered",
+  "task_key": "smoke:60",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 529,
+        "output_tokens": 21,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "nonexistent_table"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 568,
+        "output_tokens": 28,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "frpm",
+              "satscores",
+              "schools"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 617,
+        "output_tokens": 31,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_3",
+          "name": "submit_sql",
+          "input": {
+            "sql": "SELECT Website FROM schools WHERE County = 'San Joaquin' AND Virtual = 'P' AND Charter = 1"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5168,
+        "output_tokens": 45,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

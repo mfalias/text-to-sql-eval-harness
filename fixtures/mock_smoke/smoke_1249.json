@@ -1,0 +1,65 @@
+{
+  "scenario": "malformed-sql",
+  "task_key": "smoke:1249",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 530,
+        "output_tokens": 21,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "Examination",
+              "Laboratory",
+              "Patient"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 571,
+        "output_tokens": 33,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "submit_sql",
+          "input": {
+            "sql": "SELECT * FROM \"Examination\" WHERE"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2709,
+        "output_tokens": 31,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

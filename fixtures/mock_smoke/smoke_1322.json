@@ -1,0 +1,230 @@
+{
+  "scenario": "turn-cap",
+  "task_key": "smoke:1322",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 532,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2358,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 4184,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_3",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6010,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_4",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 7836,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_5",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 9662,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_6",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 11488,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_7",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "attendance",
+              "budget",
+              "event",
+              "expense",
+              "income",
+              "major",
+              "member",
+              "zip_code"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 13314,
+        "output_tokens": 44,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

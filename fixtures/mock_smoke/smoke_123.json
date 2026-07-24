@@ -1,0 +1,70 @@
+{
+  "scenario": "malformed-sql",
+  "task_key": "smoke:123",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 514,
+        "output_tokens": 21,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "account",
+              "card",
+              "client",
+              "disp",
+              "district",
+              "loan",
+              "order",
+              "trans"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 577,
+        "output_tokens": 41,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "submit_sql",
+          "input": {
+            "sql": "SELECT * FROM \"account\" WHERE"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2401,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "scenario": "rate-limit-retry",
+  "task_key": "smoke:273",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 539,
+        "output_tokens": 21,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      },
+      "attempts": [
+        {
+          "outcome": "error",
+          "error_type": "RateLimitError",
+          "http_status": 429,
+          "retry_after_s": 1.0,
+          "latency_ms": 5.0
+        },
+        {
+          "outcome": "ok",
+          "latency_ms": 8.0
+        }
+      ]
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "atom",
+              "bond",
+              "connected",
+              "molecule"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 583,
+        "output_tokens": 33,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "submit_sql",
+          "input": {
+            "sql": "SELECT CAST(COUNT( CASE WHEN T1.element = 'cl' THEN T1.element ELSE NULL END) AS REAL) * 100 / COUNT(T1.element) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+'"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 1161,
+        "output_tokens": 75,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

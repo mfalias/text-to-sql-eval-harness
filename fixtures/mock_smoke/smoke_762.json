@@ -1,0 +1,93 @@
+{
+  "scenario": "hallucinated-table-recovered",
+  "task_key": "smoke:762",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {
+        "input_tokens": 507,
+        "output_tokens": 21,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "nonexistent_table"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 584,
+        "output_tokens": 28,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "alignment",
+              "attribute",
+              "colour",
+              "gender",
+              "hero_attribute",
+              "hero_power",
+              "publisher",
+              "race",
+              "superhero",
+              "superpower"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 653,
+        "output_tokens": 54,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_3",
+          "name": "submit_sql",
+          "input": {
+            "sql": "SELECT T2.power_name FROM hero_power AS T1 INNER JOIN superpower AS T2 ON T1.power_id = T2.id GROUP BY T2.power_name ORDER BY COUNT(T1.hero_id) DESC LIMIT 1"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2387,
+        "output_tokens": 61,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}

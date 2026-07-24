@@ -1,4 +1,4 @@
-.PHONY: help corpus verify-corpus suites parity install test lint
+.PHONY: help corpus verify-corpus suites fixtures agent-smoke parity install test lint
 
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
@@ -14,6 +14,12 @@ verify-corpus:  ## re-checksum data/ against corpus-manifest/
 
 suites:  ## rebuild the frozen suite manifests (deterministic)
 	./.venv/bin/python scripts/build_suites.py
+
+fixtures:  ## regenerate the committed mock-provider fixtures (deterministic)
+	./.venv/bin/python scripts/build_fixtures.py
+
+agent-smoke:  ## run the specimen agent over smoke (mock provider; SYNTHETIC, not quotable)
+	./.venv/bin/python scripts/run_agent.py --suite smoke
 
 parity:  ## check our scorer against BIRD's evaluation.py
 	./.venv/bin/python scripts/check_parity.py --suite parity-full

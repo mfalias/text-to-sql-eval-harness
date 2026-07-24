@@ -1,0 +1,126 @@
+"""Trace records — the durable artifact scoring and taxonomy consume.
+
+Two things live here:
+
+* ``Step`` — one model call: the request hash (its key into the replay cache),
+  the transport ``attempts``, and the assistant response. Retries show up as
+  multiple attempts on one step; usage is billed only from ``ok`` attempts.
+* ``TaskTrace`` — one task's whole run: identity, the frozen config that
+  produced it (model, prompt version, thinking mode), the full transcript, the
+  per-step records, and the derived fields the taxonomy reads (final SQL, the
+  tool-call sequence, which tables were requested, how the run stopped).
+
+The trace is self-contained on purpose. Once it exists, *scoring* needs only
+``final_sql`` + the gold query + the db, and *taxonomy* needs only the tool
+sequence + final SQL + the execution outcome — neither calls a model. That is
+what makes re-scoring and taxonomy iteration free: they re-read these files.
+
+Scoring results are attached later by the runner (``scoring`` block) rather than
+computed here, so re-scoring is a matter of rewriting that block against the
+same immutable transcript.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+from ..providers.base import Attempt, LLMResponse, Usage
+
+
+@dataclass
+class Step:
+    request_sha256: str
+    response: dict[str, Any]  # {content, stop_reason, model, usage, attempts}
+    attempts: list[dict[str, Any]]
+
+    @classmethod
+    def from_response(cls, key: str, resp: LLMResponse) -> Step:
+        return cls(
+            request_sha256=key,
+            response=resp.to_dict(),
+            attempts=[a.to_dict() for a in resp.attempts],
+        )
+
+    def ok_usage(self) -> Usage:
+        """Usage summed across the step's successful attempts (normally one)."""
+        total = Usage()
+        for a in self.attempts:
+            att = Attempt.from_dict(a)
+            if att.outcome == "ok" and att.usage is not None:
+                total = _add(total, att.usage)
+        return total
+
+
+@dataclass
+class TaskTrace:
+    # identity
+    suite_id: str
+    row_index: int
+    question_id: int
+    db_id: str
+    difficulty: str
+    # inputs
+    question: str
+    evidence: str
+    # config that produced this trace
+    provider: str
+    model: str
+    thinking: str
+    prompt_version: str
+    agent_version: str
+    turn_cap: int
+    # what happened
+    transcript: list[dict[str, Any]]  # full message list (system stored separately)
+    system: str
+    steps: list[Step]
+    # derived for taxonomy
+    final_sql: str | None
+    tool_call_sequence: list[str]
+    tables_requested: list[str]
+    stop_condition: str  # "submitted" | "turn_cap" | "ended_no_sql"
+    n_rounds: int
+    # attached later by the runner
+    scoring: dict[str, Any] | None = None
+
+    @property
+    def key(self) -> str:
+        return f"{self.suite_id}:{self.row_index}"
+
+    def total_usage(self) -> Usage:
+        total = Usage()
+        for s in self.steps:
+            total = _add(total, s.ok_usage())
+        return total
+
+    def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        return d
+
+    def write(self, out_dir: str | Path) -> Path:
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / f"{self.suite_id}_{self.row_index}.json"
+        with open(path, "w") as fh:
+            json.dump(self.to_dict(), fh, indent=2)
+            fh.write("\n")
+        return path
+
+    @classmethod
+    def read(cls, path: str | Path) -> TaskTrace:
+        with open(path) as fh:
+            d = json.load(fh)
+        steps = [Step(**s) for s in d.pop("steps")]
+        return cls(steps=steps, **d)
+
+
+def _add(a: Usage, b: Usage) -> Usage:
+    return Usage(
+        input_tokens=a.input_tokens + b.input_tokens,
+        output_tokens=a.output_tokens + b.output_tokens,
+        cache_creation_input_tokens=a.cache_creation_input_tokens
+        + b.cache_creation_input_tokens,
+        cache_read_input_tokens=a.cache_read_input_tokens + b.cache_read_input_tokens,
+    )

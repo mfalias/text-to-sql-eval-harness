@@ -88,15 +88,22 @@ SQL verbatim. The full-dev ceiling is 1532/1534 = 99.87%. See
 ```
 src/tsql_eval/
   corpus/     load + validate BIRD, build suite manifests
-  agent/      the specimen: tool loop, prompts
-  providers/  provider adapters, routing, fallback
+  agent/      the specimen: tool loop, prompts, schema tools, runner
+  providers/  provider interface, mock + Anthropic client, replay cache, pricing
   scoring/    execution accuracy, parity with evaluation.py
   taxonomy/   failure classification from stored traces
-  report/     run records, comparison, static HTML
+  report/     run records, traces, static HTML
 suites/       committed manifests — frozen question-ID lists
+fixtures/     committed mock-provider scenarios (mock_smoke/)
 corpus-manifest/  committed checksums (the corpus itself is not)
 docs/
 ```
+
+The agent runs against a **mocked provider** (no API key funded yet) behind the
+same interface a live client will use — see [`docs/agent.md`](docs/agent.md).
+**No accuracy or cost figure from a mock run may be quoted:** EX is fixed by the
+fixtures (`accuracy_source: synthetic-fixtures`) and cost is synthetic
+(`usage_source: synthetic-mock`).
 
 ## Licence
 

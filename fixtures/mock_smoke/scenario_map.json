@@ -1,0 +1,135 @@
+{
+  "suite": "smoke",
+  "note": "Mock-provider scenarios. A mock run measures nothing about any model: EX is determined entirely by the SQL authored here. See docs/agent.md \u2014 no mock-run accuracy figure may be quoted anywhere.",
+  "scenario_counts": {
+    "correct": 5,
+    "hallucinated-table-recovered": 5,
+    "hallucinated-column": 4,
+    "malformed-sql": 4,
+    "wrong-but-valid": 4,
+    "turn-cap": 4,
+    "rate-limit-retry": 4
+  },
+  "map": {
+    "smoke:40": {
+      "scenario": "correct",
+      "fixture": "smoke_40.json"
+    },
+    "smoke:60": {
+      "scenario": "hallucinated-table-recovered",
+      "fixture": "smoke_60.json"
+    },
+    "smoke:119": {
+      "scenario": "hallucinated-column",
+      "fixture": "smoke_119.json"
+    },
+    "smoke:123": {
+      "scenario": "malformed-sql",
+      "fixture": "smoke_123.json"
+    },
+    "smoke:240": {
+      "scenario": "wrong-but-valid",
+      "fixture": "smoke_240.json"
+    },
+    "smoke:259": {
+      "scenario": "turn-cap",
+      "fixture": "smoke_259.json"
+    },
+    "smoke:273": {
+      "scenario": "rate-limit-retry",
+      "fixture": "smoke_273.json"
+    },
+    "smoke:291": {
+      "scenario": "correct",
+      "fixture": "smoke_291.json"
+    },
+    "smoke:390": {
+      "scenario": "hallucinated-table-recovered",
+      "fixture": "smoke_390.json"
+    },
+    "smoke:405": {
+      "scenario": "hallucinated-column",
+      "fixture": "smoke_405.json"
+    },
+    "smoke:496": {
+      "scenario": "malformed-sql",
+      "fixture": "smoke_496.json"
+    },
+    "smoke:575": {
+      "scenario": "wrong-but-valid",
+      "fixture": "smoke_575.json"
+    },
+    "smoke:637": {
+      "scenario": "turn-cap",
+      "fixture": "smoke_637.json"
+    },
+    "smoke:696": {
+      "scenario": "rate-limit-retry",
+      "fixture": "smoke_696.json"
+    },
+    "smoke:748": {
+      "scenario": "correct",
+      "fixture": "smoke_748.json"
+    },
+    "smoke:762": {
+      "scenario": "hallucinated-table-recovered",
+      "fixture": "smoke_762.json"
+    },
+    "smoke:820": {
+      "scenario": "hallucinated-column",
+      "fixture": "smoke_820.json"
+    },
+    "smoke:894": {
+      "scenario": "malformed-sql",
+      "fixture": "smoke_894.json"
+    },
+    "smoke:983": {
+      "scenario": "wrong-but-valid",
+      "fixture": "smoke_983.json"
+    },
+    "smoke:985": {
+      "scenario": "turn-cap",
+      "fixture": "smoke_985.json"
+    },
+    "smoke:1063": {
+      "scenario": "rate-limit-retry",
+      "fixture": "smoke_1063.json"
+    },
+    "smoke:1080": {
+      "scenario": "correct",
+      "fixture": "smoke_1080.json"
+    },
+    "smoke:1165": {
+      "scenario": "hallucinated-table-recovered",
+      "fixture": "smoke_1165.json"
+    },
+    "smoke:1246": {
+      "scenario": "hallucinated-column",
+      "fixture": "smoke_1246.json"
+    },
+    "smoke:1249": {
+      "scenario": "malformed-sql",
+      "fixture": "smoke_1249.json"
+    },
+    "smoke:1295": {
+      "scenario": "wrong-but-valid",
+      "fixture": "smoke_1295.json"
+    },
+    "smoke:1322": {
+      "scenario": "turn-cap",
+      "fixture": "smoke_1322.json"
+    },
+    "smoke:1367": {
+      "scenario": "rate-limit-retry",
+      "fixture": "smoke_1367.json"
+    },
+    "smoke:1393": {
+      "scenario": "correct",
+      "fixture": "smoke_1393.json"
+    },
+    "smoke:1528": {
+      "scenario": "hallucinated-table-recovered",
+      "fixture": "smoke_1528.json"
+    }
+  }
+}

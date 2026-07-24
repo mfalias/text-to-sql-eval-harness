@@ -1,0 +1,270 @@
+{
+  "scenario": "turn-cap",
+  "task_key": "smoke:985",
+  "turns": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_0",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 512,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_1",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3642,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 6772,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_3",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 9902,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_4",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 13032,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_5",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16162,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_6",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 19292,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_7",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "circuits",
+              "constructorResults",
+              "constructorStandings",
+              "constructors",
+              "driverStandings",
+              "drivers",
+              "lapTimes",
+              "pitStops",
+              "qualifying",
+              "races",
+              "results",
+              "seasons",
+              "status"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 22422,
+        "output_tokens": 68,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  ]
+}
