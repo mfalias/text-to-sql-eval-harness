@@ -1,6 +1,7 @@
 {
-  "scenario": "wrong-but-valid",
+  "scenario": "syntax-error",
   "task_key": "smoke:240",
+  "expected_label": "syntax_error",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -51,13 +52,13 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT COUNT(*) FROM \"atom\""
+            "sql": "SELECT * FROM \"atom\" WHERE"
           }
         }
       ],
       "usage": {
         "input_tokens": 1123,
-        "output_tokens": 30,
+        "output_tokens": 29,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

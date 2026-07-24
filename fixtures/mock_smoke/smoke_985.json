@@ -1,6 +1,7 @@
 {
-  "scenario": "turn-cap",
+  "scenario": "correct",
   "task_key": "smoke:985",
+  "expected_label": null,
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -8,29 +9,13 @@
         {
           "type": "tool_use",
           "id": "tu_0",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "circuits",
-              "constructorResults",
-              "constructorStandings",
-              "constructors",
-              "driverStandings",
-              "drivers",
-              "lapTimes",
-              "pitStops",
-              "qualifying",
-              "races",
-              "results",
-              "seasons",
-              "status"
-            ]
-          }
+          "name": "list_tables",
+          "input": {}
         }
       ],
       "usage": {
         "input_tokens": 512,
-        "output_tokens": 68,
+        "output_tokens": 21,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }
@@ -62,7 +47,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 3642,
+        "input_tokens": 615,
         "output_tokens": 68,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -74,194 +59,15 @@
         {
           "type": "tool_use",
           "id": "tu_2",
-          "name": "describe_tables",
+          "name": "submit_sql",
           "input": {
-            "tables": [
-              "circuits",
-              "constructorResults",
-              "constructorStandings",
-              "constructors",
-              "driverStandings",
-              "drivers",
-              "lapTimes",
-              "pitStops",
-              "qualifying",
-              "races",
-              "results",
-              "seasons",
-              "status"
-            ]
+            "sql": "SELECT T1.driverId FROM lapTimes AS T1 INNER JOIN races AS T2 on T1.raceId = T2.raceId WHERE T2.name = 'French Grand Prix' AND T1.lap = 3 ORDER BY T1.time DESC LIMIT 1"
           }
         }
       ],
       "usage": {
-        "input_tokens": 6772,
-        "output_tokens": 68,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_3",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "circuits",
-              "constructorResults",
-              "constructorStandings",
-              "constructors",
-              "driverStandings",
-              "drivers",
-              "lapTimes",
-              "pitStops",
-              "qualifying",
-              "races",
-              "results",
-              "seasons",
-              "status"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 9902,
-        "output_tokens": 68,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_4",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "circuits",
-              "constructorResults",
-              "constructorStandings",
-              "constructors",
-              "driverStandings",
-              "drivers",
-              "lapTimes",
-              "pitStops",
-              "qualifying",
-              "races",
-              "results",
-              "seasons",
-              "status"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 13032,
-        "output_tokens": 68,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_5",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "circuits",
-              "constructorResults",
-              "constructorStandings",
-              "constructors",
-              "driverStandings",
-              "drivers",
-              "lapTimes",
-              "pitStops",
-              "qualifying",
-              "races",
-              "results",
-              "seasons",
-              "status"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 16162,
-        "output_tokens": 68,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_6",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "circuits",
-              "constructorResults",
-              "constructorStandings",
-              "constructors",
-              "driverStandings",
-              "drivers",
-              "lapTimes",
-              "pitStops",
-              "qualifying",
-              "races",
-              "results",
-              "seasons",
-              "status"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 19292,
-        "output_tokens": 68,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_7",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "circuits",
-              "constructorResults",
-              "constructorStandings",
-              "constructors",
-              "driverStandings",
-              "drivers",
-              "lapTimes",
-              "pitStops",
-              "qualifying",
-              "races",
-              "results",
-              "seasons",
-              "status"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 22422,
-        "output_tokens": 68,
+        "input_tokens": 3745,
+        "output_tokens": 64,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

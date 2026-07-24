@@ -89,7 +89,7 @@ def _kv_table(title: str, d: dict[str, Any]) -> str:
 def _rows_table(rows: list[dict[str, Any]]) -> str:
     head = (
         "<tr><th>task</th><th>db</th><th>difficulty</th><th>scenario</th>"
-        "<th>EX*</th><th>bucket</th><th>stop</th><th>rounds</th>"
+        "<th>EX*</th><th>stop</th><th>rounds</th>"
         "<th>tokens (in/out)</th><th>$*</th><th>reason</th></tr>"
     )
     body = []
@@ -103,7 +103,6 @@ def _rows_table(rows: list[dict[str, Any]]) -> str:
             f"<td>{html.escape(r['difficulty'])}</td>"
             f"<td><span class='pill'>{html.escape(r['scenario'])}</span></td>"
             f"<td class='{exc}'>{r['ex']}</td>"
-            f"<td>{html.escape(r['failure_bucket'])}</td>"
             f"<td>{html.escape(r['stop_condition'])}</td>"
             f"<td>{r['n_rounds']}</td>"
             f"<td>{u['input_tokens']}/{u['output_tokens']}</td>"
@@ -139,7 +138,6 @@ def render_run(record: dict[str, Any], out_path: str | Path) -> Path:
      turn cap {record['turn_cap']}</p>
   <div class="grid">{''.join(cards)}</div>
   {_kv_table('Scenario counts', record['scenario_counts'])}
-  {_kv_table('Failure buckets (taxonomy preview)', record['failure_buckets'])}
   {_kv_table('Stop conditions', record['stop_conditions'])}
   {_kv_table('Usage totals (synthetic)', record['usage_totals'])}
   {_kv_table('Rate applied', record['rate'])}
@@ -150,6 +148,93 @@ def render_run(record: dict[str, Any], out_path: str | Path) -> Path:
         "<!doctype html><html><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         f"<title>{html.escape(record['run_id'])} — tsql-eval run</title>"
+        f"<style>{_CSS}</style></head><body>{body}</body></html>"
+    )
+    path = Path(out_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(doc)
+    return path
+
+
+def _tax_rows_table(rows: list[dict[str, Any]]) -> str:
+    head = (
+        "<tr><th>task</th><th>db</th><th>difficulty</th><th>EX</th>"
+        "<th>engine label</th><th>expected*</th><th>schema 1st</th>"
+        "<th>tbl rec/prec</th><th>evidence</th></tr>"
+    )
+    body = []
+    for r in rows:
+        tc = r["toolcalls"]
+        label = r["label"] or "—"
+        exp = r["expected_label"] or "—"
+        mism = (
+            r["expected_label"] and r["label"] and r["label"] != r["expected_label"]
+        )
+        lab_cls = "ex0" if mism else ""
+        ev = html.escape(str(r["evidence"]))[:220] if r["evidence"] else ""
+        body.append(
+            "<tr>"
+            f"<td>{html.escape(r['key'])}</td>"
+            f"<td>{html.escape(r['db_id'])}</td>"
+            f"<td>{html.escape(r['difficulty'])}</td>"
+            f"<td>{r['ex']}</td>"
+            f"<td class='{lab_cls}'>{html.escape(label)}</td>"
+            f"<td>{html.escape(exp)}</td>"
+            f"<td>{'yes' if tc['schema_inspected_before_sql'] else 'no'}</td>"
+            f"<td>{tc['table_recall']}/{tc['table_precision']}</td>"
+            f"<td><code>{ev}</code></td>"
+            "</tr>"
+        )
+    return f'<div class="section"><h3>Per-task labels + tool-call metrics</h3><table>{head}{"".join(body)}</table></div>'
+
+
+def render_taxonomy(record: dict[str, Any], out_path: str | Path) -> Path:
+    cc = record["construction_check"]
+    banner = (
+        '<div class="banner"><div class="wrap">'
+        "<b>CONSTRUCTION / REGRESSION — NOT A CORRECTNESS FIGURE</b>"
+        f"<span>{html.escape(record['guard_note'])}</span>"
+        "</div></div>"
+    )
+    findings = cc["findings"]
+    findings_html = (
+        "<p>No mismatches.</p>"
+        if not findings
+        else "<table><tr><th>task</th><th>expected</th><th>engine</th></tr>"
+        + "".join(
+            f"<tr><td>{html.escape(f['key'])}</td><td>{html.escape(str(f['expected']))}</td>"
+            f"<td class='ex0'>{html.escape(str(f['engine']))}</td></tr>"
+            for f in findings
+        )
+        + "</table>"
+    )
+    tcm = record["tool_call_metrics"]
+    cards = [
+        _card("tasks", str(record["n"])),
+        _card("failures", str(record["n_failures"])),
+        _card("unclassified", f"{record['unclassified']['count']} ({record['unclassified']['rate']})"),
+        _card("construction*", f"{cc['matches']}/{cc['checked']} match", True),
+        _card("schema-first", str(tcm["schema_inspected_before_sql_rate"])),
+        _card("mean tbl recall", str(tcm["mean_table_recall"])),
+        _card("recovery rate", str(tcm["recovery_after_error_rate"])),
+        _card("hand-label", str(record["hand_label_agreement"].get("status", "present"))),
+    ]
+    body = f"""{banner}
+<div class="wrap">
+  <h1>Taxonomy — {html.escape(record['run_id'])}</h1>
+  <p class="sub">rule-based, offline; construction/regression signal only —
+     correctness is deferred to live hand-labelled failures.</p>
+  <div class="grid">{''.join(cards)}</div>
+  {_kv_table('Failure label counts', record['label_counts'])}
+  {_kv_table('Tool-call metrics', tcm)}
+  <div class="section"><h3>Construction findings
+    <span class="tag">rule findings, not fixtures to tune</span></h3>{findings_html}</div>
+  {_tax_rows_table(record['rows'])}
+</div>"""
+    doc = (
+        "<!doctype html><html><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+        f"<title>{html.escape(record['run_id'])} — taxonomy</title>"
         f"<style>{_CSS}</style></head><body>{body}</body></html>"
     )
     path = Path(out_path)

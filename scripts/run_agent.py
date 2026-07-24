@@ -55,8 +55,8 @@ def main() -> None:
     print(f"  cost (synthetic):${record['cost_usd']:.4f}  epoch={record['pricing_epoch']}")
     print(f"  cache:           {record['cache']}")
     print(f"  scenarios:       {record['scenario_counts']}")
-    print(f"  failure buckets: {record['failure_buckets']}")
     print(f"  report:          {report_path}")
+    print("  (run scripts/run_taxonomy.py for failure labels + tool-call metrics)")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 {
-  "scenario": "correct",
+  "scenario": "hallucinated-column",
   "task_key": "smoke:1080",
+  "expected_label": "hallucinated_column",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -54,13 +55,13 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT COUNT(player_api_id) FROM Player_Attributes WHERE preferred_foot = 'left' AND attacking_work_rate = 'low'"
+            "sql": "SELECT no_such_column FROM \"Country\""
           }
         }
       ],
       "usage": {
         "input_tokens": 5372,
-        "output_tokens": 50,
+        "output_tokens": 32,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

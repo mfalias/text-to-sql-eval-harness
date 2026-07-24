@@ -1,6 +1,7 @@
 {
-  "scenario": "hallucinated-column",
+  "scenario": "turn-cap",
   "task_key": "smoke:405",
+  "expected_label": "no_sql_produced",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -8,13 +9,22 @@
         {
           "type": "tool_use",
           "id": "tu_0",
-          "name": "list_tables",
-          "input": {}
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
+          }
         }
       ],
       "usage": {
         "input_tokens": 530,
-        "output_tokens": 21,
+        "output_tokens": 42,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }
@@ -39,7 +49,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 590,
+        "input_tokens": 4762,
         "output_tokens": 42,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -51,15 +61,152 @@
         {
           "type": "tool_use",
           "id": "tu_2",
-          "name": "submit_sql",
+          "name": "describe_tables",
           "input": {
-            "sql": "SELECT no_such_column FROM \"cards\""
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
           }
         }
       ],
       "usage": {
-        "input_tokens": 4822,
-        "output_tokens": 31,
+        "input_tokens": 8994,
+        "output_tokens": 42,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_3",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 13226,
+        "output_tokens": 42,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_4",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 17458,
+        "output_tokens": 42,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_5",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 21690,
+        "output_tokens": 42,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_6",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 25922,
+        "output_tokens": 42,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_7",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
+              "cards",
+              "foreign_data",
+              "legalities",
+              "rulings",
+              "set_translations",
+              "sets"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 30154,
+        "output_tokens": 42,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

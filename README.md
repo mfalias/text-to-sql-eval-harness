@@ -91,7 +91,7 @@ src/tsql_eval/
   agent/      the specimen: tool loop, prompts, schema tools, runner
   providers/  provider interface, mock + Anthropic client, replay cache, pricing
   scoring/    execution accuracy, parity with evaluation.py
-  taxonomy/   failure classification from stored traces
+  taxonomy/   rule-based failure labels + tool-call metrics from stored traces
   report/     run records, traces, static HTML
 suites/       committed manifests — frozen question-ID lists
 fixtures/     committed mock-provider scenarios (mock_smoke/)
@@ -104,6 +104,11 @@ same interface a live client will use — see [`docs/agent.md`](docs/agent.md).
 **No accuracy or cost figure from a mock run may be quoted:** EX is fixed by the
 fixtures (`accuracy_source: synthetic-fixtures`) and cost is synthetic
 (`usage_source: synthetic-mock`).
+
+The failure taxonomy and tool-call metrics are computed **offline from stored
+traces** (no model) — see [`docs/taxonomy.md`](docs/taxonomy.md). The fixtures
+drive a **construction/regression** check, not a correctness figure; real
+taxonomy validation (≥100 hand-labelled failures) is deferred to the live run.
 
 ## Licence
 

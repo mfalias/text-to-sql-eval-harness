@@ -1,0 +1,6 @@
+{
+  "note": "Registry of question_ids whose BIRD gold is disputed by hand adjudication, analogous to benchmark-ceiling.json. Semantic gold disputes cannot be rule-detected (that is what the taxonomy's hand-adjudication pass is for); the classifier consults this registry and auto-assigns gold_disputed only when a gold objectively fails to execute. Empty until a live run produces failures to adjudicate.",
+  "source": "dev.json",
+  "release": "dev_20240627",
+  "disputes": []
+}

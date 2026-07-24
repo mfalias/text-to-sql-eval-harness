@@ -1,6 +1,7 @@
 {
-  "scenario": "malformed-sql",
+  "scenario": "syntax-error",
   "task_key": "smoke:1249",
+  "expected_label": "syntax_error",
   "turns": [
     {
       "stop_reason": "tool_use",

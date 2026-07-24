@@ -1,6 +1,7 @@
 {
-  "scenario": "malformed-sql",
+  "scenario": "correct",
   "task_key": "smoke:496",
+  "expected_label": null,
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -53,13 +54,13 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT * FROM \"cards\" WHERE"
+            "sql": "SELECT T1.baseSetSize FROM sets AS T1 INNER JOIN set_translations AS T2 ON T2.setCode = T1.code WHERE T2.translation = 'Rinascita di Alara'"
           }
         }
       ],
       "usage": {
         "input_tokens": 4817,
-        "output_tokens": 30,
+        "output_tokens": 57,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

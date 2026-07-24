@@ -1,6 +1,7 @@
 {
-  "scenario": "hallucinated-table-recovered",
+  "scenario": "hallucinated-column",
   "task_key": "smoke:1528",
+  "expected_label": "hallucinated_column",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -28,27 +29,6 @@
           "name": "describe_tables",
           "input": {
             "tables": [
-              "nonexistent_table"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 553,
-        "output_tokens": 28,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_2",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
               "customers",
               "gasstations",
               "products",
@@ -59,7 +39,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 611,
+        "input_tokens": 553,
         "output_tokens": 41,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -70,16 +50,16 @@
       "content": [
         {
           "type": "tool_use",
-          "id": "tu_3",
+          "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT CAST(SUM(IIF(Country = 'SVK' AND Segment = 'Premium', 1, 0)) AS FLOAT) * 100 / SUM(IIF(Country = 'SVK', 1, 0)) FROM gasstations"
+            "sql": "SELECT no_such_column FROM \"customers\""
           }
         }
       ],
       "usage": {
-        "input_tokens": 1113,
-        "output_tokens": 56,
+        "input_tokens": 1055,
+        "output_tokens": 32,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

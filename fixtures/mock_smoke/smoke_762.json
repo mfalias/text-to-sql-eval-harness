@@ -1,6 +1,7 @@
 {
-  "scenario": "hallucinated-table-recovered",
+  "scenario": "rate-limit-retry",
   "task_key": "smoke:762",
+  "expected_label": null,
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -17,7 +18,20 @@
         "output_tokens": 21,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
-      }
+      },
+      "attempts": [
+        {
+          "outcome": "error",
+          "error_type": "RateLimitError",
+          "http_status": 429,
+          "retry_after_s": 1.0,
+          "latency_ms": 5.0
+        },
+        {
+          "outcome": "ok",
+          "latency_ms": 8.0
+        }
+      ]
     },
     {
       "stop_reason": "tool_use",
@@ -25,27 +39,6 @@
         {
           "type": "tool_use",
           "id": "tu_1",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "nonexistent_table"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 584,
-        "output_tokens": 28,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_2",
           "name": "describe_tables",
           "input": {
             "tables": [
@@ -64,7 +57,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 653,
+        "input_tokens": 584,
         "output_tokens": 54,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -75,7 +68,7 @@
       "content": [
         {
           "type": "tool_use",
-          "id": "tu_3",
+          "id": "tu_2",
           "name": "submit_sql",
           "input": {
             "sql": "SELECT T2.power_name FROM hero_power AS T1 INNER JOIN superpower AS T2 ON T1.power_id = T2.id GROUP BY T2.power_name ORDER BY COUNT(T1.hero_id) DESC LIMIT 1"
@@ -83,7 +76,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 2387,
+        "input_tokens": 2318,
         "output_tokens": 61,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0

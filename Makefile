@@ -19,7 +19,10 @@ fixtures:  ## regenerate the committed mock-provider fixtures (deterministic)
 	./.venv/bin/python scripts/build_fixtures.py
 
 agent-smoke:  ## run the specimen agent over smoke (mock provider; SYNTHETIC, not quotable)
-	./.venv/bin/python scripts/run_agent.py --suite smoke
+	./.venv/bin/python scripts/run_agent.py --suite smoke --run-id smoke
+
+taxonomy:  ## label failures + tool-call metrics over the smoke run (offline, no model)
+	./.venv/bin/python scripts/run_taxonomy.py --run smoke
 
 parity:  ## check our scorer against BIRD's evaluation.py
 	./.venv/bin/python scripts/check_parity.py --suite parity-full

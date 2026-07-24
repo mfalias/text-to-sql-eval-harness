@@ -1,6 +1,7 @@
 {
-  "scenario": "rate-limit-retry",
+  "scenario": "empty-result",
   "task_key": "smoke:1063",
+  "expected_label": "empty_result",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -17,20 +18,7 @@
         "output_tokens": 21,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
-      },
-      "attempts": [
-        {
-          "outcome": "error",
-          "error_type": "RateLimitError",
-          "http_status": 429,
-          "retry_after_s": 1.0,
-          "latency_ms": 5.0
-        },
-        {
-          "outcome": "ok",
-          "latency_ms": 8.0
-        }
-      ]
+      }
     },
     {
       "stop_reason": "tool_use",
@@ -67,13 +55,13 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT t2.potential FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Aaron Doran'"
+            "sql": "SELECT t2.potential FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Aaron Doran' AND t2.potential = '__no_such_value__'"
           }
         }
       ],
       "usage": {
         "input_tokens": 5310,
-        "output_tokens": 59,
+        "output_tokens": 69,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

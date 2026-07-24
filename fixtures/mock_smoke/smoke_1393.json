@@ -1,6 +1,7 @@
 {
   "scenario": "correct",
   "task_key": "smoke:1393",
+  "expected_label": null,
   "turns": [
     {
       "stop_reason": "tool_use",

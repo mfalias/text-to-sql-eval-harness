@@ -1,6 +1,7 @@
 {
-  "scenario": "hallucinated-table-recovered",
+  "scenario": "wrong-aggregation",
   "task_key": "smoke:1165",
+  "expected_label": "wrong_aggregation",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -28,27 +29,6 @@
           "name": "describe_tables",
           "input": {
             "tables": [
-              "nonexistent_table"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 575,
-        "output_tokens": 28,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_2",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
               "Examination",
               "Laboratory",
               "Patient"
@@ -57,7 +37,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 626,
+        "input_tokens": 575,
         "output_tokens": 33,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -68,15 +48,15 @@
       "content": [
         {
           "type": "tool_use",
-          "id": "tu_3",
+          "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT STRFTIME('%Y', MAX(T1.Birthday)) - STRFTIME('%Y', MIN(T1.Birthday)) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.TG >= 200"
+            "sql": "SELECT STRFTIME('%Y', MIN(T1.Birthday)) - STRFTIME('%Y', MIN(T1.Birthday)) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.TG >= 200"
           }
         }
       ],
       "usage": {
-        "input_tokens": 2764,
+        "input_tokens": 2713,
         "output_tokens": 62,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0

@@ -1,6 +1,7 @@
 {
-  "scenario": "hallucinated-column",
+  "scenario": "hallucinated-table-recovered",
   "task_key": "smoke:820",
+  "expected_label": null,
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -28,6 +29,27 @@
           "name": "describe_tables",
           "input": {
             "tables": [
+              "nonexistent_table"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 590,
+        "output_tokens": 28,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
               "alignment",
               "attribute",
               "colour",
@@ -43,7 +65,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 590,
+        "input_tokens": 659,
         "output_tokens": 54,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -54,16 +76,16 @@
       "content": [
         {
           "type": "tool_use",
-          "id": "tu_2",
+          "id": "tu_3",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT no_such_column FROM \"alignment\""
+            "sql": "SELECT T2.attribute_value FROM superhero AS T1 INNER JOIN hero_attribute AS T2 ON T1.id = T2.hero_id INNER JOIN attribute AS T3 ON T2.attribute_id = T3.id WHERE T1.superhero_name = 'Hulk' AND T3.attribute_name = 'Strength'"
           }
         }
       ],
       "usage": {
-        "input_tokens": 2324,
-        "output_tokens": 32,
+        "input_tokens": 2393,
+        "output_tokens": 78,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

@@ -1,6 +1,7 @@
 {
-  "scenario": "wrong-but-valid",
+  "scenario": "empty-result",
   "task_key": "smoke:575",
+  "expected_label": "empty_result",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -55,13 +56,13 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT COUNT(*) FROM \"badges\""
+            "sql": "SELECT T2.Name FROM users AS T1 INNER JOIN badges AS T2 ON T1.Id = T2.UserId WHERE T1.DisplayName = 'SilentGhost' AND T2.Name = '__no_such_value__'"
           }
         }
       ],
       "usage": {
         "input_tokens": 2878,
-        "output_tokens": 30,
+        "output_tokens": 59,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

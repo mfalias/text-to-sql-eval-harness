@@ -1,0 +1,264 @@
+"""sqlglot-based static analysis: identifier resolution and structural signatures.
+
+This is where the taxonomy earns its keep. Two jobs:
+
+1. **Localise identifier faults** — given a parsed query and a catalog, name the
+   tables not in the schema and the columns not on their resolved table. This is
+   what separates ``hallucinated_table`` from ``hallucinated_column``, with the
+   engine error (SQLite's authoritative prepare-time verdict) deciding the label
+   and this analysis naming the offending identifier for the evidence dict.
+
+2. **Structural signatures** — canonical, alias-independent representations of a
+   query's join graph, aggregation, and filters, so a *wrong-but-valid*
+   prediction can be diffed against the gold. Alias resolution (T1 -> satscores)
+   is the whole game: without it, two equivalent queries look different and
+   everything falls to ``unclassified``.
+
+All comparison keys are case-folded. Structural signatures are only ever
+computed on queries that executed successfully (the classifier reaches them only
+in that case), so sqlglot parses them without error.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, cast
+
+import sqlglot
+from sqlglot import exp
+from sqlglot.errors import ParseError
+
+DIALECT = "sqlite"
+
+# Column-key: (resolved_table_or_None, column_name), all lower-cased.
+ColKey = tuple[str | None, str]
+
+
+def parse(sql: str) -> exp.Expression:
+    """Parse one statement. Raises ``sqlglot.errors.ParseError`` on malformed SQL."""
+    return cast(exp.Expression, sqlglot.parse_one(sql, read=DIALECT))
+
+
+def classify_engine_error(msg: str | None) -> str:
+    """Map a SQLite error string to a coarse class the classifier branches on.
+    The engine's own message is authoritative for the error-class labels."""
+    if not msg:
+        return "none"
+    m = msg.lower()
+    if "timeout" in m:
+        return "timeout"
+    if "no such table" in m:
+        return "no_such_table"
+    if "no such column" in m:
+        return "no_such_column"
+    if any(s in m for s in ("syntax error", "incomplete input", "unrecognized token")):
+        return "syntax"
+    if "not read-only" in m:
+        return "not_readonly"
+    if "ambiguous" in m:
+        return "ambiguous"
+    return "other"
+
+
+def _alias_map(ast: exp.Expression) -> dict[str, str]:
+    """alias (and real name) -> real table name, all lower-cased."""
+    m: dict[str, str] = {}
+    for t in ast.find_all(exp.Table):
+        name = t.name.lower()
+        m[name] = name
+        if t.alias:
+            m[t.alias.lower()] = name
+    return m
+
+
+def _scope_tables(ast: exp.Expression) -> set[str]:
+    return {t.name.lower() for t in ast.find_all(exp.Table)}
+
+
+def _output_aliases(ast: exp.Expression) -> set[str]:
+    """Names introduced by ``SELECT ... AS x`` — these are not real columns, so a
+    later ``ORDER BY x`` must not be flagged as a hallucinated column."""
+    out: set[str] = set()
+    for a in ast.find_all(exp.Alias):
+        if a.alias:
+            out.add(a.alias.lower())
+    return out
+
+
+def _col_table(col: exp.Column, amap: dict[str, str]) -> str | None:
+    q = col.table
+    if q:
+        return amap.get(q.lower())
+    return None
+
+
+def unknown_tables(ast: exp.Expression, catalog: dict[str, set[str]]) -> list[str]:
+    return sorted(
+        {t.name for t in ast.find_all(exp.Table) if t.name.lower() not in catalog}
+    )
+
+
+def unknown_columns(
+    ast: exp.Expression, catalog: dict[str, set[str]]
+) -> list[tuple[str | None, str]]:
+    """Columns that resolve to no real column. Qualified columns are checked
+    against their table; unqualified ones against the union of in-scope tables.
+    Output aliases and columns of unknown tables are skipped (the latter are a
+    table fault, reported separately)."""
+    amap = _alias_map(ast)
+    aliases = _output_aliases(ast)
+    scope = _scope_tables(ast)
+    union: set[str] = set()
+    for t in scope:
+        union |= catalog.get(t, set())
+
+    unknown: list[tuple[str | None, str]] = []
+    seen: set[tuple[str | None, str]] = set()
+    for col in ast.find_all(exp.Column):
+        name = col.name.lower()
+        if name in aliases:
+            continue
+        tbl = _col_table(col, amap)
+        key: tuple[str | None, str]
+        if tbl is not None:
+            if tbl not in catalog:
+                continue  # table fault, not a column fault
+            if name not in catalog[tbl]:
+                key = (tbl, name)
+                if key not in seen:
+                    seen.add(key)
+                    unknown.append(key)
+        else:
+            if name not in union:
+                key = (None, name)
+                if key not in seen:
+                    seen.add(key)
+                    unknown.append(key)
+    return unknown
+
+
+# --- structural signatures -------------------------------------------------
+
+
+def _split_and(node: Any) -> list[exp.Expression]:
+    # ``node`` is a sqlglot ``Expr`` (its .left/.right/.this accessors are loosely
+    # typed); isinstance guards make the traversal safe.
+    if node is None:
+        return []
+    if isinstance(node, exp.And):
+        return _split_and(node.left) + _split_and(node.right)
+    if isinstance(node, exp.Paren):
+        return _split_and(node.this)
+    return [node]
+
+
+def _is_join_eq(cond: exp.Expression, amap: dict[str, str]) -> bool:
+    if not isinstance(cond, exp.EQ):
+        return False
+    left, right = cond.left, cond.right
+    if isinstance(left, exp.Column) and isinstance(right, exp.Column):
+        lt, rt = _col_table(left, amap), _col_table(right, amap)
+        return lt is not None and rt is not None and lt != rt
+    return False
+
+
+def join_edges(ast: exp.Expression) -> set[frozenset[ColKey]]:
+    """Undirected join edges: EQ predicates linking columns of two different
+    tables, from both explicit ON clauses and old-style WHERE joins."""
+    amap = _alias_map(ast)
+    edges: set[frozenset[ColKey]] = set()
+    for eq in ast.find_all(exp.EQ):
+        left, right = eq.left, eq.right
+        if isinstance(left, exp.Column) and isinstance(right, exp.Column):
+            lt, rt = _col_table(left, amap), _col_table(right, amap)
+            if lt and rt and lt != rt:
+                edges.add(
+                    frozenset({(lt, left.name.lower()), (rt, right.name.lower())})
+                )
+    return edges
+
+
+@dataclass(frozen=True)
+class AggSignature:
+    aggs: frozenset[tuple[str, str]] = frozenset()
+    group_keys: frozenset[str] = frozenset()
+    distinct: bool = False
+    limit: str | None = None
+    order: tuple[tuple[str, bool], ...] = ()
+
+
+def _canon_expr(node: exp.Expression, amap: dict[str, str]) -> str:
+    """Render an expression with every column rewritten to real_table.col,
+    lower-cased — so alias differences (T1 vs satscores) don't create spurious
+    diffs."""
+
+    def tf(n: exp.Expression) -> exp.Expression:
+        if isinstance(n, exp.Column):
+            tbl = _col_table(n, amap) or ""
+            return exp.column(n.name.lower(), table=tbl.lower())
+        return n
+
+    return node.copy().transform(tf).sql(dialect=DIALECT).lower()
+
+
+def agg_signature(ast: exp.Expression) -> AggSignature:
+    amap = _alias_map(ast)
+    aggs = frozenset(
+        (a.key.lower(), _canon_expr(a.this, amap) if a.this else "*")
+        for a in ast.find_all(exp.AggFunc)
+    )
+    grp = ast.find(exp.Group)
+    group_keys = (
+        frozenset(_canon_expr(e, amap) for e in grp.expressions) if grp else frozenset()
+    )
+    distinct = ast.find(exp.Distinct) is not None
+    lim = ast.find(exp.Limit)
+    limit = lim.expression.sql(dialect=DIALECT).lower() if lim and lim.expression else None
+    order: tuple[tuple[str, bool], ...] = ()
+    if lim:
+        o = ast.find(exp.Order)
+        if o:
+            order = tuple(
+                (_canon_expr(e.this, amap), bool(e.args.get("desc")))
+                for e in o.expressions
+            )
+    return AggSignature(aggs, group_keys, distinct, limit, order)
+
+
+def filter_signature(ast: exp.Expression) -> frozenset[str]:
+    """Normalised WHERE + HAVING predicates, excluding join equalities."""
+    amap = _alias_map(ast)
+    preds: set[str] = set()
+    for clause in (ast.find(exp.Where), ast.find(exp.Having)):
+        if clause is None:
+            continue
+        for cond in _split_and(clause.this):
+            if _is_join_eq(cond, amap):
+                continue
+            preds.add(_canon_expr(cond, amap))
+    return frozenset(preds)
+
+
+@dataclass
+class Signatures:
+    joins: set[frozenset[ColKey]] = field(default_factory=set)
+    agg: AggSignature = field(default_factory=AggSignature)
+    filters: frozenset[str] = frozenset()
+    tables: set[str] = field(default_factory=set)
+
+
+def signatures(ast: exp.Expression) -> Signatures:
+    return Signatures(
+        joins=join_edges(ast),
+        agg=agg_signature(ast),
+        filters=filter_signature(ast),
+        tables=_scope_tables(ast),
+    )
+
+
+def gold_tables(gold_sql: str) -> set[str]:
+    """Tables referenced in the gold query — for tool-call table recall/precision."""
+    try:
+        return _scope_tables(parse(gold_sql))
+    except ParseError:
+        return set()

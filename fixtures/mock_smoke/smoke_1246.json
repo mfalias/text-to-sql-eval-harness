@@ -1,6 +1,7 @@
 {
-  "scenario": "hallucinated-column",
+  "scenario": "hallucinated-table",
   "task_key": "smoke:1246",
+  "expected_label": "hallucinated_table",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -50,13 +51,13 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT no_such_column FROM \"Examination\""
+            "sql": "SELECT COUNT(DISTINCT T1.ID) FROM nonexistent_table AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID INNER JOIN Examination AS T3 ON T3.ID = T2.ID WHERE T3.Thrombosis = 0 AND T2.APTT > 45"
           }
         }
       ],
       "usage": {
         "input_tokens": 2727,
-        "output_tokens": 33,
+        "output_tokens": 70,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

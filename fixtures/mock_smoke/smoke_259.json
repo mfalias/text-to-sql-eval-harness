@@ -1,6 +1,7 @@
 {
-  "scenario": "turn-cap",
+  "scenario": "hallucinated-table",
   "task_key": "smoke:259",
+  "expected_label": "hallucinated_table",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -8,20 +9,13 @@
         {
           "type": "tool_use",
           "id": "tu_0",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "atom",
-              "bond",
-              "connected",
-              "molecule"
-            ]
-          }
+          "name": "list_tables",
+          "input": {}
         }
       ],
       "usage": {
         "input_tokens": 502,
-        "output_tokens": 33,
+        "output_tokens": 21,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }
@@ -44,7 +38,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 1080,
+        "input_tokens": 546,
         "output_tokens": 33,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -56,140 +50,15 @@
         {
           "type": "tool_use",
           "id": "tu_2",
-          "name": "describe_tables",
+          "name": "submit_sql",
           "input": {
-            "tables": [
-              "atom",
-              "bond",
-              "connected",
-              "molecule"
-            ]
+            "sql": "SELECT COUNT(DISTINCT T.element) FROM (SELECT DISTINCT T2.molecule_id, T1.element FROM nonexistent_table AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id INNER JOIN bond AS T3 ON T2.molecule_id = T3.molecule_id WHERE T3.bond_type = '-') AS T"
           }
         }
       ],
       "usage": {
-        "input_tokens": 1658,
-        "output_tokens": 33,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_3",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "atom",
-              "bond",
-              "connected",
-              "molecule"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 2236,
-        "output_tokens": 33,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_4",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "atom",
-              "bond",
-              "connected",
-              "molecule"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 2814,
-        "output_tokens": 33,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_5",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "atom",
-              "bond",
-              "connected",
-              "molecule"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 3392,
-        "output_tokens": 33,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_6",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "atom",
-              "bond",
-              "connected",
-              "molecule"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 3970,
-        "output_tokens": 33,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0
-      }
-    },
-    {
-      "stop_reason": "tool_use",
-      "content": [
-        {
-          "type": "tool_use",
-          "id": "tu_7",
-          "name": "describe_tables",
-          "input": {
-            "tables": [
-              "atom",
-              "bond",
-              "connected",
-              "molecule"
-            ]
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 4548,
-        "output_tokens": 33,
+        "input_tokens": 1124,
+        "output_tokens": 87,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

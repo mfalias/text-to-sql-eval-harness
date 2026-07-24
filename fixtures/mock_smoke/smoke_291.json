@@ -1,6 +1,7 @@
 {
-  "scenario": "correct",
+  "scenario": "wrong-filter",
   "task_key": "smoke:291",
+  "expected_label": "wrong_filter",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -51,7 +52,7 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE T.label = '+'"
+            "sql": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE T.label <> '+'"
           }
         }
       ],

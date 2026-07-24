@@ -1,6 +1,7 @@
 {
-  "scenario": "hallucinated-column",
+  "scenario": "hallucinated-table-recovered",
   "task_key": "smoke:119",
+  "expected_label": null,
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -28,6 +29,27 @@
           "name": "describe_tables",
           "input": {
             "tables": [
+              "nonexistent_table"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 609,
+        "output_tokens": 28,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "tu_2",
+          "name": "describe_tables",
+          "input": {
+            "tables": [
               "account",
               "card",
               "client",
@@ -41,7 +63,7 @@
         }
       ],
       "usage": {
-        "input_tokens": 609,
+        "input_tokens": 667,
         "output_tokens": 41,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
@@ -52,16 +74,16 @@
       "content": [
         {
           "type": "tool_use",
-          "id": "tu_2",
+          "id": "tu_3",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT no_such_column FROM \"account\""
+            "sql": "SELECT T1.account_id, T2.A2, T2.A3 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.frequency = 'POPLATEK PO OBRATU' AND STRFTIME('%Y', T1.date)= '1993'"
           }
         }
       ],
       "usage": {
-        "input_tokens": 2433,
-        "output_tokens": 32,
+        "input_tokens": 2491,
+        "output_tokens": 70,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }

@@ -29,32 +29,23 @@ from ..corpus.suites import read_manifest
 from ..providers import pricing
 from ..providers.cache import CachingProvider
 from ..providers.mock import MockProvider, Scenario
-from ..report.trace import TaskTrace
 from ..scoring.execute import score
 from . import loop
 from . import schema as schema_mod
 
 
-def _classify(trace: TaskTrace, ex: int, reason: str) -> str:
-    """Coarse failure bucket for the report. This is a *preview* — the full
-    rule-based taxonomy is a later milestone. It reads only the trace and the
-    scorer's outcome, no model, matching how the real taxonomy will work."""
-    if ex == 1:
-        return "match"
-    if trace.final_sql is None:
-        return "no_sql"
-    low = reason.lower()
-    if "no such column" in low:
-        return "hallucinated_column"
-    if "no such table" in low:
-        return "hallucinated_table"
-    if "syntax error" in low or "incomplete input" in low:
-        return "syntax_error"
-    if "prediction failed" in low:
-        return "execution_error"
-    if "result sets differ" in low:
-        return "wrong_result"
-    return "other"
+def _exec_block(scored: Any) -> dict[str, Any]:
+    """The execution facts the taxonomy needs, stored on the trace so labels
+    re-derive offline without re-running any SQL."""
+    def facts(o: Any) -> dict[str, Any]:
+        return {
+            "ok": o.ok,
+            "error": o.error,
+            "rowcount": (len(o.rows) if o.rows is not None else None),
+            "elapsed_s": round(o.elapsed_s, 4),
+        }
+
+    return {"pred": facts(scored.pred), "gold": facts(scored.gold)}
 
 
 def run_suite(
@@ -118,23 +109,26 @@ def run_suite(
             turn_cap=turn_cap,
         )
 
-        # Score with the real scorer against the real gold DB.
+        # Score with the real scorer against the real gold DB. Store the
+        # execution facts on the trace; failure *labelling* is the taxonomy
+        # pass's job (offline, re-runnable), not the runner's.
         db_path = schema_mod.db_path(corpus_root, t.db_id)
+        execution = None
         if trace.final_sql is None:
             ex, reason = 0, "no SQL produced"
         else:
             scored = score(trace.final_sql, rec["SQL"], db_path, timeout_s=timeout_s)
             ex, reason = scored.ex, scored.reason
-        bucket = _classify(trace, ex, reason)
+            execution = _exec_block(scored)
 
         usage = trace.total_usage()
         row_cost = pricing.cost_usd(usage, rate)
         trace.scoring = {
             "ex": ex,
             "reason": reason,
-            "failure_bucket": bucket,
-            "accuracy_source": "synthetic-fixtures",
             "scenario": entry["scenario"],
+            "accuracy_source": "synthetic-fixtures",
+            "execution": execution,
         }
         trace.write(tasks_dir)
 
@@ -152,7 +146,6 @@ def run_suite(
                 "scenario": entry["scenario"],
                 "ex": ex,
                 "reason": reason,
-                "failure_bucket": bucket,
                 "stop_condition": trace.stop_condition,
                 "n_rounds": trace.n_rounds,
                 "final_sql_present": trace.final_sql is not None,
@@ -192,7 +185,6 @@ def run_suite(
         # --- provenance / breakdowns ---
         "cache": {"hits": cached.hits, "misses": cached.misses},
         "scenario_counts": _tally(rows, "scenario"),
-        "failure_buckets": _tally(rows, "failure_bucket"),
         "stop_conditions": _tally(rows, "stop_condition"),
         "rows": rows,
     }

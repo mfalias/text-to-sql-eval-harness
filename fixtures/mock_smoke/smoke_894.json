@@ -1,6 +1,7 @@
 {
-  "scenario": "malformed-sql",
+  "scenario": "bad-join",
   "task_key": "smoke:894",
+  "expected_label": "bad_join",
   "turns": [
     {
       "stop_reason": "tool_use",
@@ -60,13 +61,13 @@
           "id": "tu_2",
           "name": "submit_sql",
           "input": {
-            "sql": "SELECT * FROM \"circuits\" WHERE"
+            "sql": "SELECT T2.milliseconds, T1.forename, T1.surname, T3.name FROM drivers AS T1 INNER JOIN lapTimes AS T2 ON T1.driverId = T2.lap INNER JOIN races AS T3 ON T2.raceId = T3.raceId ORDER BY T2.milliseconds ASC LIMIT 1"
           }
         }
       ],
       "usage": {
         "input_tokens": 3770,
-        "output_tokens": 30,
+        "output_tokens": 75,
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0
       }
