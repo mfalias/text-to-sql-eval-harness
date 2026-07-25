@@ -128,7 +128,8 @@ def main() -> int:
 
     cfg = SUITES[args.suite]
     doc, tasks = read_manifest(cfg["manifest"])
-    records = json.load(open(cfg["records"]))
+    with open(cfg["records"]) as f:
+        records = json.load(f)
     if args.limit:
         tasks = tasks[: args.limit]
 
@@ -191,13 +192,14 @@ def main() -> int:
 
     out = ROOT / "runs" / f"parity-{args.suite}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    json.dump(
-        {"suite": args.suite, "release": doc["release"],
-         "manifest_sha256": doc["content_sha256"], "timeout_s": args.timeout,
-         "n": len(rows), "agreement": agree, "elapsed_s": round(elapsed, 1),
-         "rows": rows},
-        open(out, "w"), indent=2,
-    )
+    with open(out, "w") as f:
+        json.dump(
+            {"suite": args.suite, "release": doc["release"],
+             "manifest_sha256": doc["content_sha256"], "timeout_s": args.timeout,
+             "n": len(rows), "agreement": agree, "elapsed_s": round(elapsed, 1),
+             "rows": rows},
+            f, indent=2,
+        )
     print(f"\nwrote {out.relative_to(ROOT)}")
     return 0 if not disagreements else 1
 

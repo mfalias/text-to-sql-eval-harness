@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from tsql_eval.scoring.execute import connect_readonly, run_query
 
 BUDGET = float(sys.argv[1]) if len(sys.argv) > 1 else 30.0
-recs = json.load(open(ROOT / "data/bird/dev_20240627/dev.json"))
+with open(ROOT / "data/bird/dev_20240627/dev.json") as f:
+    recs = json.load(f)
 root = ROOT / "data/bird/dev_20240627/dev_databases"
 
 slow, errs, times = [], [], []
@@ -40,6 +41,7 @@ print(f"  OTHER EXECUTION ERROR:            {len(errs)}")
 print(f"  median {times[len(times)//2]*1000:.0f}ms  p95 {times[int(len(times)*.95)]*1000:.0f}ms  max {times[-1]:.1f}s")
 for r in slow + errs:
     print(f"    qid={r['question_id']:5d} row={r['row_index']:5d} {r['db_id']:24s} {r['difficulty']:12s} {r['error'][:50]}")
-json.dump({"budget_s": BUDGET, "n": len(recs), "timeouts": slow, "errors": errs},
-          open(ROOT / "runs/gold-runtime-sweep.json", "w"), indent=2)
+with open(ROOT / "runs/gold-runtime-sweep.json", "w") as f:
+    json.dump({"budget_s": BUDGET, "n": len(recs), "timeouts": slow, "errors": errs},
+              f, indent=2)
 print("\nwrote runs/gold-runtime-sweep.json")
