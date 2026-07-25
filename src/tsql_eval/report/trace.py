@@ -54,6 +54,11 @@ class Step:
         return total
 
 
+# Append-only schema. A written trace is immutable: never mutate an existing
+# trace's transcript, steps, or config, and never repurpose a field's meaning.
+# Re-scoring rewrites ONLY the `scoring` block against the same transcript;
+# taxonomy re-reads these files and writes nothing here. Evolve the format by
+# adding new optional fields (as `scoring` was), never by rewriting old ones.
 @dataclass
 class TaskTrace:
     # identity
