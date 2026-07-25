@@ -28,6 +28,11 @@ reports/
 *.key
 credentials.json
 
+# Local agent config — records absolute paths from the machine it was written on
+# (home directory, scratch dirs, tool allowlists). Ignored here rather than only
+# in a global gitignore, so the protection travels with the repo.
+.claude/settings.local.json
+
 # Python
 __pycache__/
 *.py[cod]

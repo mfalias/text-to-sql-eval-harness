@@ -12,11 +12,8 @@ Text-to-SQL evaluation harness. Solo repo — measurement honesty is the point.
   `taxonomy:`, `agent:`, `suites:`, `scripts:`…), tagged with its milestone (`Now #N`)
   when it has one. Body says what changed and *why*; end with an explicit **Verified:**
   line (tests / lint / mypy actually run) and a **Deferred:** note for anything left
-  pending. Trailers on every commit:
-  ```
-  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
-  Claude-Session: <session url>
-  ```
+  pending. **No trailers by standing rule** — neither a co-author nor a session link is
+  added automatically. Both are per-commit decisions.
 - **Commit only when asked; don't push unless told** — pushes are batched.
 
 ## Measurement honesty
