@@ -15,6 +15,7 @@ Text-to-SQL evaluation harness. Solo repo — measurement honesty is the point.
   pending. **No trailers by standing rule** — neither a co-author nor a session link is
   added automatically. Both are per-commit decisions.
 - **Commit only when asked; don't push unless told** — pushes are batched.
+- For code, docs, and plans: state success criteria before drafting; self-critique against them before delivering.
 
 ## Measurement honesty
 
