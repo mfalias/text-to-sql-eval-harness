@@ -22,9 +22,22 @@ scorer:
   real gold database → malformed / hallucinated-column errors come from the real
   scorer, never a fabricated string.
 
-Swapping in a live key later is a **config change**, not a rewrite: `provider:
-mock → anthropic`. The agent loop, traces, scorers, taxonomy rules, cost
-accounting, and report code are all unchanged.
+Swapping in a live key is a **runner flag**, `--provider anthropic`. The agent
+loop, traces, scorers, taxonomy rules, cost accounting, and report code are all
+unchanged — that part always held.
+
+> **Corrected 2026-07-28.** This section previously called the swap "a config
+> change, not a rewrite". **There was no config for it.** `agent/run.py`
+> hardcoded `MockProvider()`, and the per-task `provider.bind(scenario)` call —
+> fixture binding that only the mock has — sat unguarded in the run loop, so the
+> live path could not have executed. Closing that took provider selection, a
+> mock-only guard on the bind, and making the scenario map and fixtures
+> optional. Small, but build work on the path that produces every number, not a
+> flag flip.
+>
+> The claim was written when the live path had never run and was never checked
+> against the code. Recorded rather than quietly edited, because "the swap is
+> trivial" is exactly the kind of assurance that stops anyone from testing it.
 
 ## ⚠️ No mock-run figure may be quoted. Anywhere.
 
@@ -90,7 +103,8 @@ rather than re-sampling because even temperature-0 sampling is non-deterministic
 — the only way a re-run is reproducible is to return what was recorded. A task
 re-run with an identical prompt is a pure cache hit ($0). `CachingProvider`
 wraps *any* provider and does not know whether the inner one is real or mock —
-that is what makes the swap a config change. Only successful responses are
+which is why nothing downstream of it changed when the live path was wired up.
+Only successful responses are
 cached (a 429 is not a function of the request).
 
 **Per-task trace** (`report/trace.py`). Self-contained: identity, the frozen

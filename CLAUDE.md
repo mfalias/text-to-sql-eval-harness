@@ -23,8 +23,10 @@ This is a benchmark harness; a number that can't be trusted is worse than no num
 
 - **No funded API key.** The agent runs against a fixture-backed mock provider, so every
   accuracy (EX) and cost figure from a mock run is *synthetic* — it measures the
-  fixtures, not a model. Going live is one config flag: `provider: mock → anthropic`
-  (the real `AnthropicClient` is written but unexercised).
+  fixtures, not a model. Going live is a runner flag: `--provider anthropic`.
+  (Corrected 2026-07-28: this said "one config flag" and there was no config —
+  `MockProvider()` was hardcoded and the mock-only `provider.bind()` was
+  unguarded, so the live path had never executed. See `docs/agent.md`.)
 - **Guard every synthetic figure.** Mock-run numbers carry explicit `quotable: false`
   + source fields (`accuracy_source: synthetic-fixtures`, `usage_source: synthetic-mock`);
   reports open with a NOT-QUOTABLE banner. **No mock number may be quoted as a result** —

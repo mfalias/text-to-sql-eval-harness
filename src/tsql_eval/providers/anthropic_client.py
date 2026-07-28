@@ -1,12 +1,14 @@
 """The real Anthropic provider — written, but unexercised in this milestone.
 
-There is no API key funded yet, so this class is never constructed in a run;
-the mock stands in behind the identical ``Provider`` interface. When a key
-exists, flipping ``provider: mock -> anthropic`` in config swaps this in and
-every trace, scorer, and taxonomy rule keeps working untouched. The point of
-writing it now is that the mapping — our normalised ``LLMRequest`` /
-``LLMResponse`` to and from the SDK — is real, reviewed, and version-controlled,
-not something to invent under time pressure the day a key lands.
+Selected with ``--provider anthropic`` on the runner; the mock stands in behind
+the identical ``Provider`` interface otherwise. Every trace, scorer, and
+taxonomy rule works untouched either way — that seam held exactly as designed.
+
+.. note::
+   This docstring previously said the swap was "flipping ``provider: mock ->
+   anthropic`` in config". There was no such config: ``agent/run.py`` hardcoded
+   the mock, and its per-task ``provider.bind(scenario)`` was mock-only and
+   unguarded. Corrected 2026-07-28 when the live path was actually wired up.
 
 Design choices baked in here (see docs/agent.md):
 
@@ -33,15 +35,17 @@ import time
 from typing import Any
 
 from .base import Attempt, LLMRequest, LLMResponse, Usage
+from .budget import RequestBudget
 
-_MODEL_MIN_CACHEABLE = {
-    # Minimum prefix tokens for a cache write to happen at all (from the
-    # prompt-caching reference). If our tools+system prefix is below this, the
-    # breakpoint silently does nothing — hence we verify against real usage.
-    "claude-sonnet-5": 2048,
-    "claude-opus-4-8": 4096,
-    "claude-haiku-4-5": 4096,
-}
+# NOTE: a `_MODEL_MIN_CACHEABLE` table used to live here. It was removed on
+# 2026-07-28 because two of its three values were wrong (it claimed 2048 for
+# Sonnet 5 and 4096 for Opus 4.8; both are 1024) and nothing referenced it.
+# Deleted rather than corrected: an unreferenced constant that looks
+# authoritative is what someone wires up later without re-checking, and the
+# minimums move with model releases. The verified table lives in the vault plan
+# with its source URL and the date it was checked. Whether *this* run's prefix
+# actually cached is read from `usage.cache_read_input_tokens`, which is a
+# measurement rather than a recollection.
 
 
 class AnthropicClient:
@@ -54,9 +58,18 @@ class AnthropicClient:
 
     name = "anthropic"
 
-    def __init__(self, *, max_retries: int = 4, client: Any | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        max_retries: int = 4,
+        client: Any | None = None,
+        budget: RequestBudget | None = None,
+    ) -> None:
         self.max_retries = max_retries
         self._client = client  # injectable for testing; else built lazily
+        # The request ceiling. Charged once per HTTP attempt below — including
+        # retries, which a per-`complete()` counter would miss entirely.
+        self.budget = budget
 
     def _get_client(self) -> Any:
         if self._client is None:
@@ -98,10 +111,17 @@ class AnthropicClient:
         attempts: list[Attempt] = []
         last_exc: Exception | None = None
         for n in range(self.max_retries + 1):
+            # Charge BEFORE issuing. The ceiling bounds requests attempted, not
+            # requests already paid for, and it raises out of the retry loop so
+            # a misclassified-retryable error cannot spin against it.
+            if self.budget is not None:
+                self.budget.charge(f"{req.model} attempt={n}")
             started = time.monotonic()
             try:
                 msg = client.messages.create(**kwargs)
             except Exception as exc:  # normalise transport errors
+                if self.budget is not None:
+                    self.budget.record_failure()
                 latency_ms = (time.monotonic() - started) * 1000
                 status = getattr(exc, "status_code", None)
                 retryable = status in (408, 409, 429) or (

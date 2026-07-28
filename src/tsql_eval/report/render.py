@@ -124,7 +124,12 @@ def render_run(record: dict[str, Any], out_path: str | Path) -> Path:
         _card("provider", record["provider"]),
         _card("model", record["model"]),
         _card("thinking", record["thinking"] + " (no-thinking floor)"),
-        _card("EX", f"{record['ex_sum']}/{record['n']} = {record['ex_synthetic']}", synth),
+        _card(
+            "EX",
+            f"{record['ex_sum']}/{record.get('tasks_attempted', record['n'])} "
+            f"= {record['ex_rate']}",
+            synth,
+        ),
         _card("cost USD", f"${record['cost_usd']:.4f}", synth),
         _card("cache", f"{record['cache']['hits']} hit / {record['cache']['misses']} miss"),
         _card("pricing epoch", record["pricing_epoch"]),

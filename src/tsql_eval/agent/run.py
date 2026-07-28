@@ -27,6 +27,7 @@ from typing import Any
 
 from ..corpus.suites import read_manifest
 from ..providers import pricing
+from ..providers.budget import RequestBudget, RequestBudgetExceeded, default_limit
 from ..providers.cache import CachingProvider
 from ..providers.mock import MockProvider, Scenario
 from ..scoring.execute import score
@@ -53,24 +54,59 @@ def run_suite(
     suite_path: str | Path,
     corpus_root: str | Path,
     dev_json: str | Path,
-    scenario_map_path: str | Path,
-    fixtures_dir: str | Path,
     runs_dir: str | Path,
     cache_dir: str | Path,
+    scenario_map_path: str | Path | None = None,
+    fixtures_dir: str | Path | None = None,
+    provider_name: str = "mock",
     model: str = "claude-sonnet-5",
     pricing_epoch: str = pricing.DEFAULT_EPOCH,
     thinking: str = "disabled",
     turn_cap: int = loop.DEFAULT_TURN_CAP,
     timeout_s: float = 30.0,
     run_id: str | None = None,
+    max_tasks: int | None = None,
+    request_limit: int | None = None,
 ) -> dict[str, Any]:
     doc, tasks = read_manifest(Path(suite_path))
+    if max_tasks is not None:
+        # Deliberately a prefix of the frozen manifest, not a resample: the
+        # suite's membership and ordering stay exactly as committed, so a
+        # 2-task plumbing check is a strict subset of the 30-task run and the
+        # two are directly comparable.
+        tasks = tasks[:max_tasks]
     dev = {r["question_id"]: r for r in json.loads(Path(dev_json).read_text())}
-    smap = json.loads(Path(scenario_map_path).read_text())["map"]
     rate = pricing.resolve_rate(model, pricing_epoch)
 
-    provider = MockProvider()
+    is_mock = provider_name == "mock"
+
+    # Fixtures are a mock-only concept. A live run has no scenario to bind, so
+    # requiring the map would make the live path depend on mock scaffolding.
+    smap: dict[str, Any] = {}
+    if is_mock:
+        if scenario_map_path is None or fixtures_dir is None:
+            raise ValueError(
+                "the mock provider needs scenario_map_path and fixtures_dir"
+            )
+        smap = json.loads(Path(scenario_map_path).read_text())["map"]
+
+    # The request ceiling is created per run and enforced inside the client on
+    # every HTTP attempt (retries included). Independent of the cost estimate by
+    # design — see providers/budget.py.
+    limit = request_limit if request_limit is not None else default_limit(len(tasks))
+    budget = RequestBudget(limit=limit)
+
+    provider: Any
+    if is_mock:
+        provider = MockProvider()
+    elif provider_name == "anthropic":
+        from ..providers.anthropic_client import AnthropicClient
+
+        provider = AnthropicClient(budget=budget)
+    else:
+        raise ValueError(f"unknown provider: {provider_name!r} (mock|anthropic)")
     cached = CachingProvider(provider, cache_dir)
+    budget_exceeded: RequestBudgetExceeded | None = None
 
     if run_id is None:
         run_id = f"{doc['suite_id']}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
@@ -89,25 +125,36 @@ def run_suite(
 
     for t in tasks:
         rec = dev[t.question_id]
-        # Bind the mock to this task's scenario before the agent runs.
-        entry = smap[t.key]
-        scenario = Scenario.load(Path(fixtures_dir) / entry["fixture"])
-        provider.bind(scenario)
+        # Fixture binding is mock-only. A live provider has no scenario, and
+        # calling bind() on it would be a bug rather than a no-op.
+        entry: dict[str, Any] = {"scenario": None}
+        if is_mock:
+            entry = smap[t.key]
+            assert fixtures_dir is not None  # guaranteed by the check above
+            scenario = Scenario.load(Path(fixtures_dir) / entry["fixture"])
+            provider.bind(scenario)
 
-        trace = loop.run_task(
-            cached,
-            corpus_root=corpus_root,
-            suite_id=t.suite_id,
-            row_index=t.row_index,
-            question_id=t.question_id,
-            db_id=t.db_id,
-            difficulty=t.difficulty,
-            question=rec["question"],
-            evidence=rec.get("evidence", ""),
-            model=model,
-            thinking=thinking,
-            turn_cap=turn_cap,
-        )
+        try:
+            trace = loop.run_task(
+                cached,
+                corpus_root=corpus_root,
+                suite_id=t.suite_id,
+                row_index=t.row_index,
+                question_id=t.question_id,
+                db_id=t.db_id,
+                difficulty=t.difficulty,
+                question=rec["question"],
+                evidence=rec.get("evidence", ""),
+                model=model,
+                thinking=thinking,
+                turn_cap=turn_cap,
+            )
+        except RequestBudgetExceeded as exc:
+            # Hard stop. Everything already completed stays on the record —
+            # a halted run reports partial results plus why it halted, rather
+            # than losing the work or pretending the suite finished.
+            budget_exceeded = exc
+            break
 
         # Score with the real scorer against the real gold DB. Store the
         # execution facts on the trace; failure *labelling* is the taxonomy
@@ -127,7 +174,7 @@ def run_suite(
             "ex": ex,
             "reason": reason,
             "scenario": entry["scenario"],
-            "accuracy_source": "synthetic-fixtures",
+            "accuracy_source": "synthetic-fixtures" if is_mock else "live-model",
             "execution": execution,
         }
         trace.write(tasks_dir)
@@ -165,23 +212,46 @@ def run_suite(
         "agent_version": loop.AGENT_VERSION,
         "turn_cap": turn_cap,
         "n": len(tasks),
-        # --- synthetic guards: first-class, not footnotes ---
-        "accuracy_source": "synthetic-fixtures",
-        "usage_source": "synthetic-mock",
-        "quotable": False,
+        # --- provenance guards: first-class, not footnotes ---
+        # A live run flips all three. The guards exist so a number can never be
+        # lifted out of a record without its provenance; that cuts both ways —
+        # leaving them set to "synthetic" on a real run would bar a figure that
+        # is actually quotable, which is its own kind of wrong.
+        "accuracy_source": "synthetic-fixtures" if is_mock else "live-model",
+        "usage_source": "synthetic-mock" if is_mock else "live-api",
+        "quotable": (not is_mock) and budget_exceeded is None,
         "guard_note": (
-            "Mock run. EX is determined by fixture SQL and measures no model; "
-            "usage is synthetic. No accuracy or cost figure here may be quoted. "
-            "Swap provider=anthropic with a live key to produce real numbers."
+            (
+                "Mock run. EX is determined by fixture SQL and measures no model; "
+                "usage is synthetic. No accuracy or cost figure here may be quoted. "
+                "Run with --provider anthropic and a live key to produce real numbers."
+            )
+            if is_mock
+            else (
+                "Live run against the real API. Accuracy and usage are measured. "
+                "Check `budget` and `halted` before quoting: a halted run is a "
+                "partial suite and its aggregates are not comparable to a full one."
+            )
         ),
+        # --- request ceiling (independent of the cost estimate) ---
+        "budget": budget.to_dict(),
+        "halted": budget_exceeded is not None,
+        "halt_reason": (str(budget_exceeded) if budget_exceeded else None),
+        "tasks_attempted": len(rows),
+        "tasks_in_suite": len(tasks),
         # --- cost accounting (real plumbing, synthetic inputs) ---
         "pricing_epoch": pricing_epoch,
         "rate": rate.to_dict(),
         "cost_usd": round(cost_total, 6),
         "usage_totals": usage_total,
-        # --- EX aggregate (synthetic) ---
+        # --- EX aggregate ---
+        # Renamed from `ex_synthetic` on 2026-07-28: the field name must not
+        # assert provenance, because on a live run it would assert the wrong
+        # one. `accuracy_source` carries that and is the single place to read
+        # it. Denominator is tasks *attempted*, so a halted run reports the rate
+        # over what actually ran rather than diluting it against the full suite.
         "ex_sum": ex_sum,
-        "ex_synthetic": round(ex_sum / len(tasks), 4) if tasks else 0.0,
+        "ex_rate": round(ex_sum / len(rows), 4) if rows else 0.0,
         # --- provenance / breakdowns ---
         "cache": {"hits": cached.hits, "misses": cached.misses},
         "scenario_counts": _tally(rows, "scenario"),
