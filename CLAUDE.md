@@ -51,3 +51,8 @@ This is a benchmark harness; a number that can't be trusted is worse than no num
   adjacent code, don't rename in passing, match the surrounding style.
 - **Goal-driven.** Turn the task into verifiable success criteria up front, then prove
   you met them (the **Verified:** line is that proof).
+- **Model choice.** Opus for scorers, classifiers, taxonomy rules, and fixtures — fixture
+  work is a judgement call wearing execution's clothes, and "the rule is wrong" has to
+  stay reachable. Sonnet for harness plumbing, CLI, and report rendering. If work surfaces
+  a decision mid-task, stop and raise it rather than deciding it on whichever model is
+  loaded.
