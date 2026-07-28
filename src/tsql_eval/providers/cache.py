@@ -46,7 +46,22 @@ class CachingProvider:
 
     def __init__(self, inner: Provider, cache_dir: str | Path) -> None:
         self.inner = inner
-        self.cache_dir = Path(cache_dir)
+        # Entries are namespaced by the *inner provider's* name, because the
+        # request key deliberately hashes only what the model sees — model,
+        # system, tools, messages, params — and a mock and a live client asked
+        # the same question produce byte-identical keys.
+        #
+        # Without this split, a live run on a model the mock had already been
+        # run against would hit fixture entries, replay authored responses, and
+        # record them with `usage_source: live-api` and `quotable: true`. That
+        # is a fabricated measurement wearing a real run's provenance, which is
+        # the one failure this harness exists to make impossible. Found
+        # 2026-07-28 while wiring the live path, before any live call.
+        #
+        # A directory split rather than a key change, so which entries are
+        # fixtures is visible on disk rather than implied by a hash.
+        self.inner_name = str(getattr(inner, "name", "unknown"))
+        self.cache_dir = Path(cache_dir) / self.inner_name
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         # Per-instance counters so a run can report its own hit/miss split
         # without walking the cache directory.
@@ -76,6 +91,10 @@ class CachingProvider:
         # and auditable — you can see what prompt produced this recorded turn.
         entry = {
             "key": key,
+            # Recorded so an entry is self-describing even if it is moved out
+            # of its directory — provenance should not depend on file location
+            # alone.
+            "provider": self.inner_name,
             "request": req.canonical(),
             "response": resp.to_dict(),
         }
