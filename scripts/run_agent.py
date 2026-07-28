@@ -90,6 +90,18 @@ def main() -> None:
         default=None,
         help="hard ceiling on HTTP requests incl. retries (default 2x expected)",
     )
+    ap.add_argument(
+        "--pricing-epoch",
+        default=None,
+        help="pricing epoch label; must price --model (see providers/pricing.py)",
+    )
+    ap.add_argument(
+        "--thinking",
+        default="disabled",
+        choices=["disabled", "adaptive", "omit"],
+        help="'omit' sends no thinking field — required for Haiku 4.5, which "
+        "has no adaptive mode and predates the disabled/adaptive parameter",
+    )
     args = ap.parse_args()
 
     live = args.provider == "anthropic"
@@ -118,9 +130,13 @@ def main() -> None:
         cache_dir=ROOT / "cache" / "replay",
         provider_name=args.provider,
         model=args.model,
+        thinking=args.thinking,
         run_id=args.run_id,
         max_tasks=args.max_tasks,
         request_limit=args.max_requests,
+        **(
+            {"pricing_epoch": args.pricing_epoch} if args.pricing_epoch else {}
+        ),
     )
     run_dir = ROOT / "runs" / record["run_id"]
     report_path = render_run(record, run_dir / "report.html")

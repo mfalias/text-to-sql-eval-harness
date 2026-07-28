@@ -97,6 +97,14 @@ class AnthropicClient:
         }
         if req.thinking == "adaptive":
             kwargs["thinking"] = {"type": "adaptive"}
+        elif req.thinking == "omit":
+            # Send no thinking field at all. Required for models with no
+            # adaptive mode (Haiku 4.5), where an omitted field is itself the
+            # no-thinking default and `{"type": "disabled"}` is a 4.6+ concept
+            # the model may reject. Kept as an explicit run option rather than a
+            # hardcoded model-capability table, because such a table is another
+            # external fact that decays — see the deleted _MODEL_MIN_CACHEABLE.
+            pass
         else:
             # Explicit disable: on Sonnet 5 an omitted thinking field runs
             # adaptive, so we must set it to hold the no-thinking floor.
