@@ -56,6 +56,7 @@ th { background: rgba(128,128,128,.08); position: sticky; top: 0; }
 code { font: 12px/1.4 ui-monospace, Menlo, monospace; word-break: break-word; }
 .section { margin-top: 2rem; }
 .pill { font-size:.72rem; padding:.08rem .4rem; border-radius:4px; background:#eee;}
+.pill.muted { color:#666; font-style: italic; }
 """
 
 
@@ -86,7 +87,21 @@ def _kv_table(title: str, d: dict[str, Any]) -> str:
     return f'<div class="section"><h3>{html.escape(title)}</h3><table>{rows}</table></div>'
 
 
-def _rows_table(rows: list[dict[str, Any]]) -> str:
+def _scenario_cell(scenario: str | None) -> str:
+    """`scenario` is a mock-only field and is None on every live run.
+
+    Added 2026-07-29 after the first live run crashed here: `html.escape(None)`
+    raises, so the renderer died *after* the API calls had been paid for. The
+    run record survived only because it is now written before the report — see
+    the durability note in docs/agent.md. A live run has no fixture behind a
+    task, and saying so is more honest than inventing a placeholder scenario.
+    """
+    if scenario is None:
+        return "<span class='pill muted'>live</span>"
+    return f"<span class='pill'>{html.escape(scenario)}</span>"
+
+
+def _rows_table(rows: list[dict[str, Any]], synthetic: bool = True) -> str:
     head = (
         "<tr><th>task</th><th>db</th><th>difficulty</th><th>scenario</th>"
         "<th>EX*</th><th>stop</th><th>rounds</th>"
@@ -101,7 +116,7 @@ def _rows_table(rows: list[dict[str, Any]]) -> str:
             f"<td>{html.escape(r['key'])}</td>"
             f"<td>{html.escape(r['db_id'])}</td>"
             f"<td>{html.escape(r['difficulty'])}</td>"
-            f"<td><span class='pill'>{html.escape(r['scenario'])}</span></td>"
+            f"<td>{_scenario_cell(r['scenario'])}</td>"
             f"<td class='{exc}'>{r['ex']}</td>"
             f"<td>{html.escape(r['stop_condition'])}</td>"
             f"<td>{r['n_rounds']}</td>"
@@ -110,9 +125,13 @@ def _rows_table(rows: list[dict[str, Any]]) -> str:
             f"<td><code>{html.escape(r['reason'])}</code></td>"
             "</tr>"
         )
+    tag = (
+        '<span class="tag">EX* and $* are synthetic</span>'
+        if synthetic
+        else "<span class='tag'>measured</span>"
+    )
     return (
-        '<div class="section"><h3>Per-task <span class="tag">EX* and $* are '
-        "synthetic</span></h3>"
+        f'<div class="section"><h3>Per-task {tag}</h3>'
         f"<table>{head}{''.join(body)}</table></div>"
     )
 
@@ -133,6 +152,14 @@ def render_run(record: dict[str, Any], out_path: str | Path) -> Path:
         _card("cost USD", f"${record['cost_usd']:.4f}", synth),
         _card("cache", f"{record['cache']['hits']} hit / {record['cache']['misses']} miss"),
         _card("pricing epoch", record["pricing_epoch"]),
+        # `quotable` now depends on this, so it belongs on the face of the
+        # report rather than only in the JSON.
+        _card(
+            "termination",
+            f"{record.get('termination', {}).get('reason', 'unknown')}"
+            f" ({record.get('tasks_attempted', record['n'])}/{record['n']} tasks)",
+            record.get("termination", {}).get("reason") != "completed",
+        ),
     ]
     body = f"""{_banner(record)}
 <div class="wrap">
@@ -144,9 +171,9 @@ def render_run(record: dict[str, Any], out_path: str | Path) -> Path:
   <div class="grid">{''.join(cards)}</div>
   {_kv_table('Scenario counts', record['scenario_counts'])}
   {_kv_table('Stop conditions', record['stop_conditions'])}
-  {_kv_table('Usage totals (synthetic)', record['usage_totals'])}
+  {_kv_table('Usage totals' + (' (synthetic)' if synth else ' (measured)'), record['usage_totals'])}
   {_kv_table('Rate applied', record['rate'])}
-  {_rows_table(record['rows'])}
+  {_rows_table(record['rows'], synthetic=synth)}
 </div>"""
 
     doc = (

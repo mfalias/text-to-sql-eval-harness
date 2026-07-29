@@ -76,9 +76,11 @@ def test_manifest_roundtrip_and_tamper_detection(tmp_path):
     assert [t.row_index for t in back] == [t.row_index for t in tasks]
 
     # Editing the task list must be detected.
-    doc = json.load(open(p))
+    with open(p) as fh:
+        doc = json.load(fh)
     doc["tasks"][0]["row_index"] = 99999
-    json.dump(doc, open(p, "w"))
+    with open(p, "w") as fh:
+        json.dump(doc, fh)
     with pytest.raises(ValueError, match="has been edited"):
         read_manifest(p)
 
@@ -160,7 +162,8 @@ def test_ceiling_annotation_does_not_change_content_hash(tmp_path):
         ceiling={tasks[0].question_id: {"reason": "slow gold"}},
     )
     assert plain == marked
-    doc = json.load(open(tmp_path / "b.json"))
+    with open(tmp_path / "b.json") as fh:
+        doc = json.load(fh)
     assert len(doc["benchmark_ceiling"]) == 1
     assert doc["scorable_n"] == len(tasks) - 1
 

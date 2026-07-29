@@ -267,24 +267,24 @@ def test_partial_run_is_never_quotable(env: dict[str, Any]) -> None:
     Exercised through `_build_record` because the interesting case is a *live*
     run that died, which cannot be produced without a key.
     """
-    base: dict[str, Any] = dict(
-        run_id="x",
-        doc={"suite_id": "tmp", "content_sha256": "deadbeef"},
-        cached=_FakeCached(hits=0, misses=4),
-        model="claude-haiku-4-5",
-        thinking="disabled",
-        turn_cap=6,
-        tasks=[1, 2, 3, 4],
-        rows=[{"scenario": None, "stop_condition": "submitted"}] * 2,
-        is_mock=False,
-        budget=_FakeBudget(),
-        budget_exceeded=None,
-        pricing_epoch="default",
-        rate=_FakeRate(),
-        cost_total=1.0,
-        usage_total={"input_tokens": 1},
-        ex_sum=2,
-    )
+    base: dict[str, Any] = {
+        "run_id": "x",
+        "doc": {"suite_id": "tmp", "content_sha256": "deadbeef"},
+        "cached": _FakeCached(hits=0, misses=4),
+        "model": "claude-haiku-4-5",
+        "thinking": "disabled",
+        "turn_cap": 6,
+        "tasks": [1, 2, 3, 4],
+        "rows": [{"scenario": None, "stop_condition": "submitted"}] * 2,
+        "is_mock": False,
+        "budget": _FakeBudget(),
+        "budget_exceeded": None,
+        "pricing_epoch": "default",
+        "rate": _FakeRate(),
+        "cost_total": 1.0,
+        "usage_total": {"input_tokens": 1},
+        "ex_sum": 2,
+    }
 
     done = _build_record(**base, termination={"reason": "completed", "detail": None})
     assert done["quotable"] is True
@@ -327,23 +327,23 @@ def test_provenance_is_a_function_of_the_call_site_not_the_cache(
     itself differently from the run that populated it — which is the only way a
     fixture-backed response could ever end up stamped `live-api`.
     """
-    common: dict[str, Any] = dict(
-        run_id="x",
-        doc={"suite_id": "tmp", "content_sha256": "deadbeef"},
-        model="claude-haiku-4-5",
-        thinking="disabled",
-        turn_cap=6,
-        tasks=[1, 2],
-        rows=[{"scenario": None, "stop_condition": "submitted"}] * 2,
-        budget=_FakeBudget(),
-        budget_exceeded=None,
-        termination={"reason": "completed", "detail": None},
-        pricing_epoch="default",
-        rate=_FakeRate(),
-        cost_total=0.0,
-        usage_total={"input_tokens": 0},
-        ex_sum=1,
-    )
+    common: dict[str, Any] = {
+        "run_id": "x",
+        "doc": {"suite_id": "tmp", "content_sha256": "deadbeef"},
+        "model": "claude-haiku-4-5",
+        "thinking": "disabled",
+        "turn_cap": 6,
+        "tasks": [1, 2],
+        "rows": [{"scenario": None, "stop_condition": "submitted"}] * 2,
+        "budget": _FakeBudget(),
+        "budget_exceeded": None,
+        "termination": {"reason": "completed", "detail": None},
+        "pricing_epoch": "default",
+        "rate": _FakeRate(),
+        "cost_total": 0.0,
+        "usage_total": {"input_tokens": 0},
+        "ex_sum": 1,
+    }
     fields = ("usage_source", "accuracy_source", "quotable")
 
     for is_mock, expected in (

@@ -38,3 +38,119 @@ def test_unknown_epoch_or_model_raises():
         pricing.resolve_rate("claude-sonnet-5", "no-such-epoch")
     with pytest.raises(KeyError):
         pricing.resolve_rate("claude-nonexistent", pricing.DEFAULT_EPOCH)
+
+
+# --- report rendering on the live path (added 2026-07-29) -------------------
+#
+# The first live run crashed in the renderer *after* the API calls were paid
+# for: `scenario` is a mock-only field, None on every live run, and
+# html.escape(None) raises. The mock path could never catch it because the mock
+# always sets a scenario. Same class as the provider-swap defect of 2026-07-28
+# — a live-only code path that had never executed.
+
+
+def _live_row(**over):
+    row = {
+        "key": "smoke:40",
+        "row_index": 40,
+        "question_id": 40,
+        "db_id": "california_schools",
+        "difficulty": "moderate",
+        "scenario": None,  # live runs have no fixture
+        "ex": 1,
+        "reason": "match",
+        "stop_condition": "submitted",
+        "n_rounds": 3,
+        "final_sql_present": True,
+        "usage": {
+            "input_tokens": 7009,
+            "output_tokens": 325,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+        },
+        "cost_usd": 0.008634,
+    }
+    row.update(over)
+    return row
+
+
+def _record(**over):
+    rec = {
+        "run_id": "live-x",
+        "suite": "smoke",
+        "manifest_sha256": "0" * 64,
+        "provider": "cached:anthropic",
+        "model": "claude-haiku-4-5",
+        "thinking": "omit",
+        "prompt_version": "abc123",
+        "agent_version": "0.1.0",
+        "turn_cap": 6,
+        "n": 1,
+        "accuracy_source": "live-model",
+        "usage_source": "live-api",
+        "quotable": True,
+        "guard_note": "live",
+        "termination": {"reason": "completed", "detail": None},
+        "tasks_attempted": 1,
+        "pricing_epoch": "haiku-4-5-standard",
+        "rate": {"model": "claude-haiku-4-5"},
+        "cost_usd": 0.008634,
+        "usage_totals": {"input_tokens": 7009, "output_tokens": 325},
+        "ex_sum": 1,
+        "ex_rate": 1.0,
+        "cache": {"hits": 0, "misses": 3},
+        "scenario_counts": {},
+        "stop_conditions": {"submitted": 1},
+        "rows": [_live_row()],
+    }
+    rec.update(over)
+    return rec
+
+
+def test_report_renders_a_live_run_with_no_scenario(tmp_path):
+    """The regression: a None scenario must not blow up the renderer."""
+    from tsql_eval.report.render import render_run
+
+    out = render_run(_record(), tmp_path / "r.html")
+    html_text = out.read_text()
+    assert "live" in html_text
+    assert "SYNTHETIC RUN" not in html_text, "a measured run was banner-guarded"
+
+
+def test_live_run_is_not_labelled_synthetic(tmp_path):
+    """The inverse guard. Calling a measured figure synthetic bars a number
+    that is actually quotable — its own kind of wrong (see run.py)."""
+    from tsql_eval.report.render import render_run
+
+    live = render_run(_record(), tmp_path / "live.html").read_text()
+    assert "EX* and $* are synthetic" not in live
+    assert "Usage totals (measured)" in live
+
+    mock = render_run(
+        _record(
+            quotable=False,
+            usage_source="synthetic-mock",
+            accuracy_source="synthetic-fixtures",
+            rows=[_live_row(scenario="correct")],
+        ),
+        tmp_path / "mock.html",
+    ).read_text()
+    assert "SYNTHETIC RUN — NOT QUOTABLE" in mock
+    assert "Usage totals (synthetic)" in mock
+
+
+def test_incomplete_run_shows_its_termination(tmp_path):
+    """`quotable` depends on termination, so the report must show it."""
+    from tsql_eval.report.render import render_run
+
+    out = render_run(
+        _record(
+            quotable=False,
+            termination={"reason": "error", "detail": "RuntimeError: boom"},
+            tasks_attempted=1,
+            n=30,
+        ),
+        tmp_path / "err.html",
+    ).read_text()
+    assert "error" in out
+    assert "1/30 tasks" in out
