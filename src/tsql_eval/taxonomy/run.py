@@ -170,6 +170,17 @@ def _construction_check(rows: list[dict[str, Any]]) -> dict[str, Any]:
         for r in checked
         if r["label"] != r["expected_label"]
     ]
+    if not checked:
+        # No expected labels: a live run, where the model authored the SQL and
+        # no fixture predicted its failure mode. Reporting "0/0 match" here
+        # would read as a score; saying the check does not apply is the honest
+        # shape. Correctness on live failures comes from hand labels, not this.
+        return {
+            "kind": "not applicable (no fixture labels — live run)",
+            "checked": 0,
+            "matches": None,
+            "findings": [],
+        }
     return {
         "kind": "construction/regression (not correctness)",
         "checked": len(checked),

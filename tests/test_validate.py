@@ -47,3 +47,42 @@ def test_write_unclassified_md(tmp_path):
 
     validate.write_unclassified_md([], out)
     assert "_None._" in out.read_text()
+
+
+# --- construction check on a live run (added 2026-07-29) --------------------
+#
+# `expected_label` comes from the mock fixtures and only means anything when
+# those same fixtures produced the SQL. The first live smoke run attached them
+# to model-authored SQL and reported "0/20 match" with 20 rule findings — all
+# artifacts of comparing two unrelated things. The plan's anti-circularity rule
+# says a rule finding is never tuned away, so spurious findings are worse than
+# noise: they would be treated as real defects.
+
+
+def test_construction_check_is_not_applicable_without_fixture_labels():
+    from tsql_eval.taxonomy.run import _construction_check
+
+    rows = [
+        {"key": "smoke:1", "label": "bad_join", "expected_label": None},
+        {"key": "smoke:2", "label": "wrong_aggregation", "expected_label": None},
+    ]
+    cc = _construction_check(rows)
+    assert cc["checked"] == 0
+    assert cc["matches"] is None, "0/0 would read as a score"
+    assert cc["findings"] == [], "a live run produced spurious rule findings"
+    assert "not applicable" in cc["kind"]
+
+
+def test_construction_check_still_reports_on_fixture_labels():
+    """The mock path must keep the regression signal it was built for."""
+    from tsql_eval.taxonomy.run import _construction_check
+
+    rows = [
+        {"key": "smoke:1", "label": "bad_join", "expected_label": "bad_join"},
+        {"key": "smoke:2", "label": "empty_result", "expected_label": "syntax_error"},
+    ]
+    cc = _construction_check(rows)
+    assert cc["checked"] == 2
+    assert cc["matches"] == 1
+    assert [f["key"] for f in cc["findings"]] == ["smoke:2"]
+    assert "construction/regression" in cc["kind"]
