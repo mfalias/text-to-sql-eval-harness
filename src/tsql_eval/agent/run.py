@@ -112,6 +112,10 @@ def run_suite(
         run_id = f"{doc['suite_id']}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
     run_dir = Path(runs_dir) / run_id
     tasks_dir = run_dir / "tasks"
+    # Created up front, not at the end: everything below persists as it goes,
+    # so the directory has to exist before the first task rather than after the
+    # last one.
+    run_dir.mkdir(parents=True, exist_ok=True)
 
     rows: list[dict[str, Any]] = []
     ex_sum = 0
@@ -123,84 +127,179 @@ def run_suite(
         "cache_read_input_tokens": 0,
     }
 
-    for t in tasks:
-        rec = dev[t.question_id]
-        # Fixture binding is mock-only. A live provider has no scenario, and
-        # calling bind() on it would be a bug rather than a no-op.
-        entry: dict[str, Any] = {"scenario": None}
-        if is_mock:
-            entry = smap[t.key]
-            assert fixtures_dir is not None  # guaranteed by the check above
-            scenario = Scenario.load(Path(fixtures_dir) / entry["fixture"])
-            provider.bind(scenario)
+    # How the loop ended. `completed` is only ever set by falling off the end of
+    # the suite, so every other exit — halt, crash, Ctrl-C — leaves a reason
+    # behind instead of an absence.
+    termination: dict[str, Any] = {"reason": "in_progress", "detail": None}
 
+    # One JSON object per completed task, appended and flushed immediately.
+    # This is the crash-durable record: `run.json` is written in the `finally`
+    # below, which does not run if the process is killed outright, but a line
+    # already flushed here has landed.
+    rows_path = run_dir / "tasks.jsonl"
+
+    with open(rows_path, "w") as rows_fh:
         try:
-            trace = loop.run_task(
-                cached,
-                corpus_root=corpus_root,
-                suite_id=t.suite_id,
-                row_index=t.row_index,
-                question_id=t.question_id,
-                db_id=t.db_id,
-                difficulty=t.difficulty,
-                question=rec["question"],
-                evidence=rec.get("evidence", ""),
+            for t in tasks:
+                rec = dev[t.question_id]
+                # Fixture binding is mock-only. A live provider has no scenario, and
+                # calling bind() on it would be a bug rather than a no-op.
+                entry: dict[str, Any] = {"scenario": None}
+                if is_mock:
+                    entry = smap[t.key]
+                    assert fixtures_dir is not None  # guaranteed by the check above
+                    scenario = Scenario.load(Path(fixtures_dir) / entry["fixture"])
+                    provider.bind(scenario)
+
+                try:
+                    trace = loop.run_task(
+                        cached,
+                        corpus_root=corpus_root,
+                        suite_id=t.suite_id,
+                        row_index=t.row_index,
+                        question_id=t.question_id,
+                        db_id=t.db_id,
+                        difficulty=t.difficulty,
+                        question=rec["question"],
+                        evidence=rec.get("evidence", ""),
+                        model=model,
+                        thinking=thinking,
+                        turn_cap=turn_cap,
+                    )
+                except RequestBudgetExceeded as exc:
+                    # Hard stop. Everything already completed stays on the record —
+                    # a halted run reports partial results plus why it halted, rather
+                    # than losing the work or pretending the suite finished.
+                    budget_exceeded = exc
+                    termination = {
+                        "reason": "request_budget_exceeded",
+                        "detail": str(exc),
+                        "failed_task": t.key,
+                    }
+                    break
+
+                # Score with the real scorer against the real gold DB. Store the
+                # execution facts on the trace; failure *labelling* is the taxonomy
+                # pass's job (offline, re-runnable), not the runner's.
+                db_path = schema_mod.db_path(corpus_root, t.db_id)
+                execution = None
+                if trace.final_sql is None:
+                    ex, reason = 0, "no SQL produced"
+                else:
+                    scored = score(
+                        trace.final_sql, rec["SQL"], db_path, timeout_s=timeout_s
+                    )
+                    ex, reason = scored.ex, scored.reason
+                    execution = _exec_block(scored)
+
+                usage = trace.total_usage()
+                row_cost = pricing.cost_usd(usage, rate)
+                trace.scoring = {
+                    "ex": ex,
+                    "reason": reason,
+                    "scenario": entry["scenario"],
+                    "accuracy_source": "synthetic-fixtures" if is_mock else "live-model",
+                    "execution": execution,
+                }
+                trace.write(tasks_dir)
+
+                ex_sum += ex
+                cost_total += row_cost
+                for k in usage_total:
+                    usage_total[k] += getattr(usage, k)
+                row = {
+                    "key": t.key,
+                    "row_index": t.row_index,
+                    "question_id": t.question_id,
+                    "db_id": t.db_id,
+                    "difficulty": t.difficulty,
+                    "scenario": entry["scenario"],
+                    "ex": ex,
+                    "reason": reason,
+                    "stop_condition": trace.stop_condition,
+                    "n_rounds": trace.n_rounds,
+                    "final_sql_present": trace.final_sql is not None,
+                    "usage": usage.to_dict(),
+                    "cost_usd": round(row_cost, 6),
+                }
+                rows.append(row)
+                # Append + flush per task. A task is only "done" once its row is on
+                # disk, so the last durable line is also the last completed task.
+                rows_fh.write(json.dumps(row) + "\n")
+                rows_fh.flush()
+            else:
+                termination = {"reason": "completed", "detail": None}
+        except BaseException as exc:
+            # NOT a wider exception handler: nothing is swallowed. The exception is
+            # re-raised unchanged one line down, so the caller sees exactly what it
+            # would have seen before. The only thing added is that the reason lands
+            # on the run record before it propagates — which makes the failure
+            # louder, not quieter, because a crashed run stops being an empty
+            # directory and starts being a partial record that says what happened.
+            #
+            # BaseException rather than Exception so a Ctrl-C or a SystemExit at
+            # task 150 also leaves 149 real records plus a reason.
+            termination = {
+                "reason": "error",
+                "detail": f"{type(exc).__name__}: {exc}",
+                "failed_task": (rows[-1]["key"] if rows else None),
+            }
+            raise
+        finally:
+            record = _build_record(
+                run_id=run_id,
+                doc=doc,
+                cached=cached,
                 model=model,
                 thinking=thinking,
                 turn_cap=turn_cap,
+                tasks=tasks,
+                rows=rows,
+                is_mock=is_mock,
+                budget=budget,
+                budget_exceeded=budget_exceeded,
+                termination=termination,
+                pricing_epoch=pricing_epoch,
+                rate=rate,
+                cost_total=cost_total,
+                usage_total=usage_total,
+                ex_sum=ex_sum,
             )
-        except RequestBudgetExceeded as exc:
-            # Hard stop. Everything already completed stays on the record —
-            # a halted run reports partial results plus why it halted, rather
-            # than losing the work or pretending the suite finished.
-            budget_exceeded = exc
-            break
+            with open(run_dir / "run.json", "w") as fh:
+                json.dump(record, fh, indent=2)
+                fh.write("\n")
 
-        # Score with the real scorer against the real gold DB. Store the
-        # execution facts on the trace; failure *labelling* is the taxonomy
-        # pass's job (offline, re-runnable), not the runner's.
-        db_path = schema_mod.db_path(corpus_root, t.db_id)
-        execution = None
-        if trace.final_sql is None:
-            ex, reason = 0, "no SQL produced"
-        else:
-            scored = score(trace.final_sql, rec["SQL"], db_path, timeout_s=timeout_s)
-            ex, reason = scored.ex, scored.reason
-            execution = _exec_block(scored)
+    return record
 
-        usage = trace.total_usage()
-        row_cost = pricing.cost_usd(usage, rate)
-        trace.scoring = {
-            "ex": ex,
-            "reason": reason,
-            "scenario": entry["scenario"],
-            "accuracy_source": "synthetic-fixtures" if is_mock else "live-model",
-            "execution": execution,
-        }
-        trace.write(tasks_dir)
 
-        ex_sum += ex
-        cost_total += row_cost
-        for k in usage_total:
-            usage_total[k] += getattr(usage, k)
-        rows.append(
-            {
-                "key": t.key,
-                "row_index": t.row_index,
-                "question_id": t.question_id,
-                "db_id": t.db_id,
-                "difficulty": t.difficulty,
-                "scenario": entry["scenario"],
-                "ex": ex,
-                "reason": reason,
-                "stop_condition": trace.stop_condition,
-                "n_rounds": trace.n_rounds,
-                "final_sql_present": trace.final_sql is not None,
-                "usage": usage.to_dict(),
-                "cost_usd": round(row_cost, 6),
-            }
-        )
+def _build_record(
+    *,
+    run_id: str,
+    doc: dict[str, Any],
+    cached: CachingProvider,
+    model: str,
+    thinking: str,
+    turn_cap: int,
+    tasks: list[Any],
+    rows: list[dict[str, Any]],
+    is_mock: bool,
+    budget: RequestBudget,
+    budget_exceeded: RequestBudgetExceeded | None,
+    termination: dict[str, Any],
+    pricing_epoch: str,
+    rate: Any,
+    cost_total: float,
+    usage_total: dict[str, int],
+    ex_sum: int,
+) -> dict[str, Any]:
+    """Assemble the run record from whatever the loop got through.
 
+    Split out of ``run_suite`` so the identical record is produced whether the
+    suite finished, halted on the request ceiling, or died at task 150 — there
+    is no separate, thinner "crash record" shape that a reader would have to
+    learn.
+    """
+    completed = termination["reason"] == "completed"
     record = {
         "run_id": run_id,
         "suite": doc["suite_id"],
@@ -219,7 +318,10 @@ def run_suite(
         # is actually quotable, which is its own kind of wrong.
         "accuracy_source": "synthetic-fixtures" if is_mock else "live-model",
         "usage_source": "synthetic-mock" if is_mock else "live-api",
-        "quotable": (not is_mock) and budget_exceeded is None,
+        # `completed` is part of the gate, not just `halted`: a run that died at
+        # task 150 has real numbers over a truncated, non-random prefix of the
+        # suite, which is exactly the shape that reads quotable and is not.
+        "quotable": (not is_mock) and completed,
         "guard_note": (
             (
                 "Mock run. EX is determined by fixture SQL and measures no model; "
@@ -229,14 +331,18 @@ def run_suite(
             if is_mock
             else (
                 "Live run against the real API. Accuracy and usage are measured. "
-                "Check `budget` and `halted` before quoting: a halted run is a "
-                "partial suite and its aggregates are not comparable to a full one."
+                "Check `budget`, `halted` and `termination` before quoting: a run "
+                "that halted or errored covers a prefix of the suite, and its "
+                "aggregates are not comparable to a full one."
             )
         ),
         # --- request ceiling (independent of the cost estimate) ---
         "budget": budget.to_dict(),
         "halted": budget_exceeded is not None,
         "halt_reason": (str(budget_exceeded) if budget_exceeded else None),
+        # Why the loop stopped. Always present, so "the run finished" is a
+        # positive assertion on the record rather than the absence of an error.
+        "termination": termination,
         "tasks_attempted": len(rows),
         "tasks_in_suite": len(tasks),
         # --- cost accounting (real plumbing, synthetic inputs) ---
@@ -258,10 +364,6 @@ def run_suite(
         "stop_conditions": _tally(rows, "stop_condition"),
         "rows": rows,
     }
-    run_dir.mkdir(parents=True, exist_ok=True)
-    with open(run_dir / "run.json", "w") as fh:
-        json.dump(record, fh, indent=2)
-        fh.write("\n")
     return record
 
 

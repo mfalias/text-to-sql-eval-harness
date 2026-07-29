@@ -20,9 +20,16 @@ mock returns the next turn by counting how many assistant turns are already in
 scenario for the current task before running the agent; that binding is the
 only per-task state.
 
-Synthetic usage is set by the fixture generator from the real measured schema
-token sizes, so a mock run's cost number lands in the right ballpark — but it
-is ``usage_source: synthetic-mock`` in the run record, never a measured claim.
+Synthetic usage is set by the fixture generator. It is
+``usage_source: synthetic-mock`` in the run record and is never a measured
+claim about any model.
+
+  Corrected 2026-07-29: this previously said the synthetic usage was derived
+  "from the real measured schema token sizes". Those sizes are not measured —
+  the number audit found no artifact, script or method behind them anywhere in
+  the repo, and deleted them from the plan. Nothing about the mock changes; the
+  sentence was asserting a provenance the fixtures never had, which is the same
+  class of error as quoting a mock figure as real.
 """
 
 from __future__ import annotations
