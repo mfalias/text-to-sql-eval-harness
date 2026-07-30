@@ -53,6 +53,15 @@ def classify_engine_error(msg: str | None) -> str:
         return "no_such_column"
     if any(s in m for s in ("syntax error", "incomplete input", "unrecognized token")):
         return "syntax"
+    # Dialect / arity mismatches. The model wrote SQL for another engine —
+    # MySQL's YEAR(), a 3-arg INSTR() — and SQLite rejected it. Added 2026-07-30
+    # after 7 of 98 real iter failures fell through to `unclassified` on these:
+    # the engine refused the statement, so it belongs under syntax_error. Kept as
+    # its own class rather than folded into "syntax" so the evidence still says
+    # *why* it was refused; grammar-malformed and dialect-wrong are different
+    # findings about the model even though they share a label.
+    if "no such function" in m or "wrong number of arguments to function" in m:
+        return "dialect"
     if "not read-only" in m:
         return "not_readonly"
     if "ambiguous" in m:
@@ -245,6 +254,33 @@ class Signatures:
     agg: AggSignature = field(default_factory=AggSignature)
     filters: frozenset[str] = frozenset()
     tables: set[str] = field(default_factory=set)
+    projection: tuple[str, ...] = ()
+
+
+def projection_signature(ast: exp.Expression) -> tuple[str, ...]:
+    """The top-level SELECT list, canonicalised, **order-sensitive**.
+
+    A tuple and not a frozenset: ``SELECT a, b`` and ``SELECT b, a`` return
+    different result sets, so column order is part of the claim.
+
+    Output aliases are stripped. ``SELECT x AS foo`` and ``SELECT x AS bar``
+    return identical data, and the scorer compares result sets rather than column
+    names, so an alias difference is not a failure.
+
+    Added 2026-07-30 to give ``wrong_projection`` something to actually test.
+    Without it that label would be a rename of ``unclassified``, which is the one
+    thing the residual's own protocol forbids — widening the bucket instead of
+    extending the rules.
+    """
+    sel = ast if isinstance(ast, exp.Select) else ast.find(exp.Select)
+    if sel is None:
+        return ()
+    amap = _alias_map(ast)
+    out: list[str] = []
+    for e in sel.expressions:
+        node = e.this if isinstance(e, exp.Alias) else e
+        out.append(_canon_expr(node, amap))
+    return tuple(out)
 
 
 def signatures(ast: exp.Expression) -> Signatures:
@@ -253,6 +289,7 @@ def signatures(ast: exp.Expression) -> Signatures:
         agg=agg_signature(ast),
         filters=filter_signature(ast),
         tables=_scope_tables(ast),
+        projection=projection_signature(ast),
     )
 
 

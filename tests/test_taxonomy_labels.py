@@ -173,3 +173,87 @@ def _submit_sql(fixture: dict) -> str | None:
             if block.get("type") == "tool_use" and block.get("name") == "submit_sql":
                 return block["input"]["sql"]
     return None
+
+
+# --- rule extensions of 2026-07-30 -----------------------------------------
+#
+# Both came from the first live `iter` run, which put `unclassified` at 14.3%
+# against a <5% criterion. Neither is fixture tuning: cluster A extended a rule
+# to cover a named residual (which the residual's own protocol prescribes), and
+# cluster B extended the closed label set rather than amending the bar.
+
+
+def _verdict(final_sql, gold_sql, execution, qid=1):
+    return classify(
+        final_sql=final_sql,
+        gold_sql=gold_sql,
+        catalog=CATALOG,
+        execution=execution,
+        question_id=qid,
+        disputes=set(),
+    )
+
+
+@pytest.mark.parametrize(
+    "engine_error",
+    [
+        "OperationalError: no such function: YEAR",
+        "OperationalError: wrong number of arguments to function INSTR()",
+    ],
+)
+def test_dialect_refusal_is_a_syntax_error(engine_error):
+    """Cluster A: the engine declined the statement, so it is not a residual.
+
+    Both strings are verbatim from the live iter run — 6 of the 7 cluster-A
+    cases were the YEAR one (MySQL's function, absent from SQLite).
+    """
+    v = _verdict(
+        "SELECT YEAR(a.x) FROM a", "SELECT a.x FROM a", _ex(False, engine_error)
+    )
+    assert v.label is Label.SYNTAX_ERROR
+    # The class survives into the evidence, so a dialect refusal stays
+    # distinguishable from malformed grammar despite sharing a label.
+    assert v.evidence["error_class"] == "dialect"
+    assert v.evidence["engine_error"] == engine_error
+
+
+def test_malformed_grammar_still_reports_its_own_class():
+    """The pre-existing syntax path must not be relabelled by the extension."""
+    v = _verdict("SELECT FROM", "SELECT a.x FROM a", _ex(False, 'near "FROM": syntax error'))
+    assert v.label is Label.SYNTAX_ERROR
+    assert v.evidence.get("error_class") in (None, "syntax")
+
+
+def test_wrong_projection_fires_on_different_select_list():
+    """Cluster B: same joins, same aggregation, same filters, wrong columns."""
+    v = _verdict("SELECT a.x FROM a WHERE a.id = 1",
+                 "SELECT a.y FROM a WHERE a.id = 1", _ex(True, pred_rows=3))
+    assert v.label is Label.WRONG_PROJECTION
+    assert v.evidence["same_set_wrong_order"] is False
+
+
+def test_wrong_projection_catches_column_order():
+    """Order is part of the claim — the scorer compares result sets positionally,
+    so the right columns in the wrong order is a real failure, not an alias nit."""
+    v = _verdict("SELECT a.y, a.x FROM a", "SELECT a.x, a.y FROM a", _ex(True, pred_rows=3))
+    assert v.label is Label.WRONG_PROJECTION
+    assert v.evidence["same_set_wrong_order"] is True
+
+
+def test_output_alias_difference_is_not_a_projection_failure():
+    """`SELECT x AS foo` vs `AS bar` returns identical data. If this labelled
+    wrong_projection, the label would be firing on a non-difference."""
+    v = _verdict("SELECT a.x AS foo FROM a", "SELECT a.x AS bar FROM a", _ex(True, pred_rows=3))
+    assert v.label is not Label.WRONG_PROJECTION
+
+
+def test_residual_survives_when_projection_also_matches():
+    """The point of the exercise: `unclassified` must still mean something.
+
+    Identical on joins, aggregation, filters *and* projection, yet wrong — that
+    is a real residual (value formatting, or semantics the signatures miss), and
+    relabelling it would be widening the bucket rather than extending the rules.
+    """
+    v = _verdict("SELECT a.x FROM a", "SELECT a.x FROM a", _ex(True, pred_rows=3))
+    assert v.label is Label.UNCLASSIFIED
+    assert "projection" in v.evidence["note"]

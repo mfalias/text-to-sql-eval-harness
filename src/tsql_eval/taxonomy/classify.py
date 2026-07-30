@@ -3,9 +3,9 @@
 Deterministic and offline (no model, no LLM judge). Precedence is fixed, first
 match wins:
 
-    1 no_sql_produced     4 timeout              7 empty_result     10 wrong_filter
-    2 gold_disputed       5 hallucinated_table   8 bad_join         -- unclassified
-    3 syntax_error        6 hallucinated_column  9 wrong_aggregation
+    1 no_sql_produced     4 timeout              7 empty_result      10 wrong_filter
+    2 gold_disputed       5 hallucinated_table   8 bad_join          11 wrong_projection
+    3 syntax_error        6 hallucinated_column  9 wrong_aggregation  -- unclassified
 
 Rationale: crisp, execution-verifiable labels (1-7) before heuristic structural
 diffs (8-10); a missing table outranks the missing columns it causes; a wrong
@@ -13,8 +13,15 @@ join graph outranks a wrong aggregation outranks a wrong filter.
 
 The engine's own error string is authoritative for the error-class labels
 (3-6) — it is SQLite's real verdict, not a guess — while sqlglot + catalog name
-the offending identifier for the evidence. Structural labels (8-10) run only
+the offending identifier for the evidence. Structural labels (8-11) run only
 when the prediction executed successfully but returned the wrong rows.
+
+`wrong_projection` is last of the structural diffs by design: it fires only once
+the join graph, aggregation and filters have all matched gold, so it means "the
+logic is right and the output shape is not". Anything still unlabelled after it
+returns the same rows with the same columns in the same order and is *still*
+wrong — value formatting, or a semantics our signatures do not model — which is
+a residual worth naming rather than a bucket to widen.
 """
 
 from __future__ import annotations
@@ -81,8 +88,14 @@ def classify(
     if not execution.pred_ok:
         if ec == "timeout":
             return Verdict(Label.TIMEOUT, {"engine_error": execution.pred_error})
-        if ec == "syntax":
-            return Verdict(Label.SYNTAX_ERROR, {"engine_error": execution.pred_error})
+        if ec in ("syntax", "dialect"):
+            # A dialect/arity refusal is the engine declining the statement, same
+            # as malformed grammar — one label, but the class is kept in the
+            # evidence so the two stay distinguishable when reading findings.
+            return Verdict(
+                Label.SYNTAX_ERROR,
+                {"engine_error": execution.pred_error, "error_class": ec},
+            )
         if ec == "no_such_table":
             return Verdict(
                 Label.HALLUCINATED_TABLE,
@@ -167,10 +180,25 @@ def classify(
             },
         )
 
+    if ps.projection != gs.projection:
+        return Verdict(
+            Label.WRONG_PROJECTION,
+            {
+                "pred": list(ps.projection),
+                "gold": list(gs.projection),
+                "same_set_wrong_order": sorted(ps.projection) == sorted(gs.projection),
+            },
+        )
+
     return Verdict(
         Label.UNCLASSIFIED,
-        {"note": "executed, non-empty, wrong, but structurally equal to gold",
-         "hint": "likely wrong projection / ordering / value formatting"},
+        {
+            "note": (
+                "executed, non-empty, wrong, and identical to gold on joins, "
+                "aggregation, filters and projection"
+            ),
+            "hint": "likely value formatting, or semantics the signatures do not model",
+        },
     )
 
 
