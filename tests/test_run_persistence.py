@@ -279,6 +279,9 @@ def test_partial_run_is_never_quotable(env: dict[str, Any]) -> None:
         "is_mock": False,
         "budget": _FakeBudget(),
         "budget_exceeded": None,
+        "estimate": None,
+        "spend": _FakeSpend(),
+        "harness_sha": "abc1234",
         "pricing_epoch": "default",
         "rate": _FakeRate(),
         "cost_total": 1.0,
@@ -302,6 +305,11 @@ def test_partial_run_is_never_quotable(env: dict[str, Any]) -> None:
 class _FakeBudget:
     def to_dict(self) -> dict[str, Any]:
         return {"limit": 99, "used": 0}
+
+
+class _FakeSpend:
+    def to_dict(self) -> dict[str, Any]:
+        return {"estimate_usd": 0.0, "spent_usd": 0.0, "exceeded": False}
 
 
 class _FakeRate:
@@ -337,6 +345,9 @@ def test_provenance_is_a_function_of_the_call_site_not_the_cache(
         "rows": [{"scenario": None, "stop_condition": "submitted"}] * 2,
         "budget": _FakeBudget(),
         "budget_exceeded": None,
+        "estimate": None,
+        "spend": _FakeSpend(),
+        "harness_sha": "abc1234",
         "termination": {"reason": "completed", "detail": None},
         "pricing_epoch": "default",
         "rate": _FakeRate(),
@@ -404,6 +415,11 @@ def test_live_run_over_a_mock_populated_cache_calls_the_real_provider(
 
         def __init__(self, budget: Any = None) -> None:
             self.budget = budget
+
+        def count_tokens(self, req: LLMRequest) -> int:
+            # The pre-run estimate calls this; it is free on the real client and
+            # must not be charged against the request budget.
+            return 900
 
         def complete(self, req: LLMRequest) -> LLMResponse:
             calls["n"] += 1

@@ -23,6 +23,7 @@ same immutable transcript.
 from __future__ import annotations
 
 import json
+import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -76,6 +77,7 @@ class TaskTrace:
     thinking: str
     prompt_version: str
     agent_version: str
+    harness_sha: str
     turn_cap: int
     # what happened
     transcript: list[dict[str, Any]]  # full message list (system stored separately)
@@ -129,3 +131,38 @@ def _add(a: Usage, b: Usage) -> Usage:
         + b.cache_creation_input_tokens,
         cache_read_input_tokens=a.cache_read_input_tokens + b.cache_read_input_tokens,
     )
+
+
+def harness_sha(root: str | Path | None = None) -> str:
+    """The harness commit the run was produced by, plus a dirty marker.
+
+    The last of Now #2's carried-forward criteria (2026-07-24): a trace has to
+    name the code that produced it, or a metric re-derived from it months later
+    cannot be attributed to a version. Returns e.g. ``a1b2c3d`` or
+    ``a1b2c3d-dirty``.
+
+    ``-dirty`` matters more than the SHA. A clean SHA is reproducible; a dirty
+    one says *this run cannot be reproduced from any commit*, which is exactly
+    what a reader needs to know before quoting a number off it. Silently
+    reporting the parent commit for a modified tree would be the actively
+    misleading option.
+
+    Never raises: a missing git, a tarball with no ``.git``, or a detached state
+    all yield ``"unknown"``. A trace that cannot be written is worse than a trace
+    whose provenance is honestly unknown.
+    """
+    cwd = str(root) if root else str(Path(__file__).resolve().parents[3])
+    try:
+        sha = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=cwd, capture_output=True, text=True, timeout=5, check=True,
+        ).stdout.strip()
+        if not sha:
+            return "unknown"
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=cwd, capture_output=True, text=True, timeout=5, check=True,
+        ).stdout.strip()
+        return f"{sha}-dirty" if dirty else sha
+    except Exception:
+        return "unknown"

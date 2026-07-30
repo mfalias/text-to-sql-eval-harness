@@ -154,3 +154,54 @@ def test_incomplete_run_shows_its_termination(tmp_path):
     ).read_text()
     assert "error" in out
     assert "1/30 tasks" in out
+
+
+# --- harness git SHA on the trace (2026-07-30) ------------------------------
+
+
+def test_harness_sha_marks_a_dirty_tree():
+    """`-dirty` matters more than the SHA: it says the run cannot be reproduced
+    from any commit, which is what a reader needs before quoting a number."""
+    import subprocess
+
+    from tsql_eval.report.trace import harness_sha
+
+    sha = harness_sha()
+    assert sha != "unknown"
+    porcelain = subprocess.run(
+        ["git", "status", "--porcelain"], capture_output=True, text=True
+    ).stdout.strip()
+    assert sha.endswith("-dirty") == bool(porcelain)
+
+
+def test_harness_sha_never_raises_outside_a_repo(tmp_path):
+    """A trace whose provenance is honestly unknown beats a trace that cannot be
+    written at all."""
+    from tsql_eval.report.trace import harness_sha
+
+    assert harness_sha(tmp_path) == "unknown"
+
+
+def test_run_record_and_trace_report_the_same_sha():
+    """One run must not report two provenances.
+
+    Caught 2026-07-30: the run record carried `8a36f13-dirty` while every trace
+    in the same run said `unknown`, because the SHA reached `_build_record` but
+    not `run_task`. A reader trusting the trace would attribute a metric to no
+    commit at all. Pinned so the two cannot drift apart again.
+    """
+    import json
+    from pathlib import Path as _P
+
+    from tsql_eval.report.trace import harness_sha
+
+    root = _P(__file__).resolve().parents[1]
+    run_dir = root / "runs" / "mock-guards-20260730"
+    if not run_dir.exists():
+        pytest.skip("reference mock run not present")
+    record = json.loads((run_dir / "run.json").read_text())
+    traces = sorted(run_dir.glob("tasks/*.json"))
+    assert traces, "run has no traces"
+    for p in traces:
+        assert json.loads(p.read_text())["harness_sha"] == record["harness_sha"]
+    assert record["harness_sha"] == harness_sha()

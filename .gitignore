@@ -21,6 +21,13 @@ runs/
 cache/
 reports/
 
+# Hand-label review files. These carry BIRD questions, gold SQL and result
+# values, and this repo never redistributes the CC BY-SA corpus (see
+# evidence/README.md). The *labels* that come back are metadata and ARE
+# committed, at docs/hand_labels.jsonl. Regenerate with
+# scripts/build_handlabel_review.py.
+handlabel/
+
 # Secrets
 .env
 .env.*

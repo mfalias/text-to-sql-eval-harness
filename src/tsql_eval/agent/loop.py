@@ -25,6 +25,44 @@ AGENT_VERSION = "0.1.0"
 DEFAULT_TURN_CAP = 6
 
 
+def build_first_round_request(
+    *,
+    corpus_root: str | Path,
+    db_id: str,
+    question: str,
+    evidence: str,
+    model: str,
+    thinking: str = "disabled",
+    max_tokens: int = 2048,
+) -> LLMRequest:
+    """The exact round-1 request a task would send, built without sending it.
+
+    Exists so the pre-run cost estimate counts tokens on the **real** prompt —
+    same system text, same tool schemas, same user message — rather than on a
+    reconstruction that could drift from the loop it is meant to model. If this
+    and ``run_task`` ever disagree, the estimate is measuring the wrong thing,
+    which is why the request is built here and not in the runner.
+    """
+    return LLMRequest(
+        model=model,
+        system=prompts.SYSTEM_PROMPT,
+        tools=TOOL_DEFS,
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": prompts.build_user_message(question, evidence, db_id),
+                    }
+                ],
+            }
+        ],
+        max_tokens=max_tokens,
+        thinking=thinking,
+    )
+
+
 def run_task(
     provider: Provider,
     *,
@@ -40,6 +78,7 @@ def run_task(
     thinking: str = "disabled",
     max_tokens: int = 2048,
     turn_cap: int = DEFAULT_TURN_CAP,
+    harness_sha: str = "unknown",
 ) -> TaskTrace:
     executor = ToolExecutor(corpus_root, db_id)
     system = prompts.SYSTEM_PROMPT
@@ -116,6 +155,7 @@ def run_task(
         thinking=thinking,
         prompt_version=prompts.PROMPT_VERSION,
         agent_version=AGENT_VERSION,
+        harness_sha=harness_sha,
         turn_cap=turn_cap,
         transcript=messages,
         system=system,

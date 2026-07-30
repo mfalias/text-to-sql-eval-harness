@@ -30,6 +30,13 @@ from ..providers import pricing
 from ..providers.budget import RequestBudget, RequestBudgetExceeded, default_limit
 from ..providers.cache import CachingProvider
 from ..providers.mock import MockProvider, Scenario
+from ..providers.spend import (
+    Estimate,
+    SpendCeilingExceeded,
+    SpendTracker,
+    estimate_run_cost,
+)
+from ..report.trace import harness_sha as _harness_sha
 from ..scoring.execute import score
 from . import loop
 from . import schema as schema_mod
@@ -67,6 +74,7 @@ def run_suite(
     run_id: str | None = None,
     max_tasks: int | None = None,
     request_limit: int | None = None,
+    spend_factor: float = 1.2,
 ) -> dict[str, Any]:
     doc, tasks = read_manifest(Path(suite_path))
     if max_tasks is not None:
@@ -107,6 +115,32 @@ def run_suite(
         raise ValueError(f"unknown provider: {provider_name!r} (mock|anthropic)")
     cached = CachingProvider(provider, cache_dir)
     budget_exceeded: RequestBudgetExceeded | None = None
+    spend_exceeded: SpendCeilingExceeded | None = None
+    sha = _harness_sha()
+
+    # Pre-run cost estimate — the last of Now #2's live-only criteria. Built from
+    # a *real* count_tokens call on the first task's first-round prompt, which is
+    # free and consumes no credits. Mock runs skip it: there is no spend to bound
+    # and no client to count with.
+    estimate: Estimate | None = None
+    if not is_mock and tasks:
+        first = dev[tasks[0].question_id]
+        probe = loop.build_first_round_request(
+            corpus_root=corpus_root,
+            db_id=tasks[0].db_id,
+            question=first["question"],
+            evidence=first.get("evidence", ""),
+            model=model,
+            thinking=thinking,
+        )
+        estimate = estimate_run_cost(
+            n_tasks=len(tasks),
+            first_round_input_tokens=provider.count_tokens(probe),
+            rate=rate,
+        )
+    spend = SpendTracker(
+        estimate_usd=(estimate.usd if estimate else 0.0), factor=spend_factor
+    )
 
     if run_id is None:
         run_id = f"{doc['suite_id']}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
@@ -165,6 +199,7 @@ def run_suite(
                         model=model,
                         thinking=thinking,
                         turn_cap=turn_cap,
+                        harness_sha=sha,
                     )
                 except RequestBudgetExceeded as exc:
                     # Hard stop. Everything already completed stays on the record —
@@ -227,6 +262,20 @@ def run_suite(
                 # disk, so the last durable line is also the last completed task.
                 rows_fh.write(json.dumps(row) + "\n")
                 rows_fh.flush()
+
+                # Sampled after the fact, so this bounds spend already incurred
+                # plus at most one more task — never a hard cap. RequestBudget is
+                # the hard bound; see providers/spend.py.
+                try:
+                    spend.charge(row_cost)
+                except SpendCeilingExceeded as exc:
+                    spend_exceeded = exc
+                    termination = {
+                        "reason": "spend_ceiling_exceeded",
+                        "detail": str(exc),
+                        "failed_task": t.key,
+                    }
+                    break
             else:
                 termination = {"reason": "completed", "detail": None}
         except BaseException as exc:
@@ -258,6 +307,9 @@ def run_suite(
                 is_mock=is_mock,
                 budget=budget,
                 budget_exceeded=budget_exceeded,
+                estimate=estimate,
+                spend=spend,
+                harness_sha=sha,
                 termination=termination,
                 pricing_epoch=pricing_epoch,
                 rate=rate,
@@ -285,6 +337,9 @@ def _build_record(
     is_mock: bool,
     budget: RequestBudget,
     budget_exceeded: RequestBudgetExceeded | None,
+    estimate: Any,
+    spend: Any,
+    harness_sha: str,
     termination: dict[str, Any],
     pricing_epoch: str,
     rate: Any,
@@ -337,7 +392,12 @@ def _build_record(
             )
         ),
         # --- request ceiling (independent of the cost estimate) ---
+        "harness_sha": harness_sha,
         "budget": budget.to_dict(),
+        # Pre-run estimate and the 1.2x tracker. `estimate` is null on a mock run
+        # — there is no spend to bound and no client to count tokens with.
+        "cost_estimate": (estimate.to_dict() if estimate is not None else None),
+        "spend_ceiling": spend.to_dict(),
         "halted": budget_exceeded is not None,
         "halt_reason": (str(budget_exceeded) if budget_exceeded else None),
         # Why the loop stopped. Always present, so "the run finished" is a

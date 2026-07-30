@@ -8,11 +8,16 @@ deliberately simple. What this repo is actually about is measuring one: whether
 its SQL is right, whether it looked at the schema before writing, *how* it fails
 when it fails, what each answer cost, and what broke when you changed the prompt.
 
-Multi-provider (Anthropic plus at least one other) with model routing and
-fallback, so the same suite can be run across models under identical conditions.
+Built for multiple providers behind one interface. **Only the Anthropic client
+exists today** — the second adapter and the routing/fallback work it enables are
+not built, and no cross-model comparison is claimed here.
 
-> **Status: in progress.** Corpus and scoring first — nothing else is
-> trustworthy until execution accuracy provably agrees with BIRD's own scorer.
+> **Status: the harness runs live and is not finished.** What exists: corpus and
+> `evaluation.py` parity, the agent and trace recording, the replay cache, the
+> failure taxonomy, and two live runs on Claude Haiku 4.5. What does not: the
+> taxonomy's human-agreement figure (labelling in progress), the 25-trace
+> hand-check, and a second provider. Each is called out below where it belongs —
+> **no number that does not exist is implied to be forthcoming.**
 
 ## What it measures
 
@@ -20,7 +25,7 @@ fallback, so the same suite can be run across models under identical conditions.
 |---|---|
 | **Execution accuracy** | Predicted SQL run against ground truth, result sets compared. Verified task-for-task against BIRD's official `evaluation.py`. |
 | **Tool-call correctness** | Did it retrieve the schema *before* writing SQL? Table precision/recall vs the gold query. Invalid calls, and recovery after an error. |
-| **Failure taxonomy** | Every failure gets one label — hallucinated column/table, bad join, syntax error, timeout, wrong aggregation, wrong filter, empty result, no SQL produced, disputed gold. Rule-based and deterministic; no LLM judge in the primary path. |
+| **Failure taxonomy** | Every failure gets exactly one of **eleven** labels — hallucinated column/table, bad join, syntax error, timeout, wrong aggregation, wrong filter, wrong projection, empty result, no SQL produced, disputed gold, plus an explicit `unclassified` residual. Rule-based and deterministic; **no LLM judge in the primary path.** |
 | **Cost and latency** | Per task and per model call, read from the API response rather than estimated. |
 | **Regression gating** | A prompt or model change reports *what broke*, by task ID — not just a delta. |
 
@@ -81,7 +86,16 @@ SQL verbatim. The full-dev ceiling is 1532/1534 = 99.87%. See
 - Databases are opened **read-only**; predicted SQL is **SELECT-only**. A
   predicted `DROP TABLE` is refused, not executed.
 - Per-query timeout, so a pathological prediction cannot hang a run.
-- Every run declares a **USD ceiling**; the run aborts rather than overspending.
+- **Two independent spend guards, neither substituting for the other.** A
+  request ceiling counts outbound HTTP calls *including retries* and refuses the
+  next one before it is issued — it assumes nothing and bounds a runaway loop. A
+  pre-run `count_tokens` estimate (free, no credits) sets a **1.2× spend
+  ceiling** checked after each task — it samples after the money is spent, so it
+  catches a run that is systematically pricier than modelled, not a runaway one.
+  See `src/tsql_eval/providers/spend.py` for why both are needed.
+- **Every run record names the harness commit that produced it**, with a
+  `-dirty` marker when the tree was modified. A dirty run cannot be reproduced
+  from any commit, and that is worth knowing before quoting a number off it.
 
 ## Layout
 
@@ -99,19 +113,58 @@ corpus-manifest/  committed checksums (the corpus itself is not)
 docs/
 ```
 
-The agent runs against a **mocked provider** (no API key funded yet) behind the
-same interface a live client will use — see [`docs/agent.md`](docs/agent.md).
-**No accuracy or cost figure from a mock run may be quoted:** EX is fixed by the
-fixtures (`accuracy_source: synthetic-fixtures`) and cost is synthetic
-(`usage_source: synthetic-mock`).
+The agent runs against either a **fixture-backed mock** (no key, no network) or
+the **real Anthropic API**, behind one interface — see
+[`docs/agent.md`](docs/agent.md). Every run record states which, in first-class
+fields, because the distinction is the difference between a measurement and a
+demonstration:
+
+**No accuracy or cost figure from a mock run may be quoted.** EX is fixed by the
+fixtures (`accuracy_source: synthetic-fixtures`), cost is synthetic
+(`usage_source: synthetic-mock`), and the record carries `quotable: false` with
+the HTML report opening on a NOT-QUOTABLE banner. `quotable` additionally
+requires the run to have *completed*: a run that died at task 150 has real
+numbers over a truncated, non-random prefix of its suite, which is the shape most
+easily mistaken for a result.
 
 The failure taxonomy and tool-call metrics are computed **offline from stored
-traces** (no model) — see [`docs/taxonomy.md`](docs/taxonomy.md). The fixtures
-drive a **construction/regression** check, not a correctness figure; real
-taxonomy validation (≥100 hand-labelled failures) is deferred to the live run.
+traces** (no model), so the rules can be rewritten and re-run over every
+historical run for $0 — see [`docs/taxonomy.md`](docs/taxonomy.md).
 
-## Licence
+### What the taxonomy has and has not established
 
-Code: Apache-2.0 *(to be added)*. The BIRD corpus is not redistributed here;
-its upstream licence and citation requirements are recorded in
-`docs/corpus.md`.
+- **`unclassified` is 0 of 114** real failures pooled from two live runs, against
+  a `<5%` bar. It reached that after two rule extensions driven by real data: an
+  engine refusal on a **dialect mismatch** (SQLite has no `YEAR()`) is a syntax
+  error, and `wrong_projection` was added as an eleventh label for right-logic /
+  wrong-output-shape failures. Both were extensions to the rules, not a widening
+  of the residual, and not a relaxation of the bar.
+- **The human-agreement figure does not exist yet.** The criterion is ≥100
+  hand-labelled failures at ≥90% agreement with a committed confusion matrix.
+  114 failures are available and labelling is in progress. **Until it lands, no
+  claim is made that these labels are correct** — only that they are
+  deterministic, and that a residual you can name is evidence where a residual
+  you summarise is not.
+- The committed fixtures drive a **construction/regression** check, never a
+  correctness figure: the same author wrote the mutation and the rule it trips,
+  so a green run proves the code matches its author's intent. On a live run the
+  check correctly reports *not applicable* rather than inventing a number.
+
+## Licence and what is not in this repo
+
+Code: **Apache-2.0** — see [`LICENSE`](LICENSE).
+
+**The BIRD corpus is not redistributed here, and that is enforced rather than
+intended.** BIRD is CC BY-SA 4.0, and ShareAlike attaches to derivatives, so
+nothing in this repository contains corpus SQL, questions, or result values:
+`data/` is gitignored, `evidence/` holds metadata only (task ids, scores,
+timings, reasons), and the hand-label review files — which necessarily do contain
+gold SQL — are generated locally into a gitignored `handlabel/` directory. Only
+the resulting `task_key -> label` pairs are committed. Upstream terms and the
+citation requirement are recorded in [`docs/corpus.md`](docs/corpus.md).
+
+Also deliberately absent, so each reads as a decision rather than an oversight:
+**no serving surface** (no API, no container — a CLI and a static HTML report are
+the deliverable), **no LLM judge** in the primary scoring or labelling path, and
+**no leaderboard attempt** — the agent may be mediocre, which is arguably better,
+since a harness that only works on a strong agent measures nothing.

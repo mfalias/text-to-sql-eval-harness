@@ -112,6 +112,25 @@ class AnthropicClient:
         kwargs.update(req.extra_params)
         return kwargs
 
+    def count_tokens(self, req: LLMRequest) -> int:
+        """Real token count for a request, via ``POST /v1/messages/count_tokens``.
+
+        **Free — consumes no credits and no output tokens.** That is why the
+        pre-run estimate is a mandatory pre-flight for a live run rather than an
+        option: it costs nothing and it is the only input to the 1.2x spend
+        ceiling that is measured rather than assumed.
+
+        Deliberately does **not** pass through ``RequestBudget``. That ceiling
+        bounds *billable* requests; charging a free call against it would spend
+        the run's budget on its own pre-flight.
+        """
+        client = self._get_client()
+        kwargs = self._build_kwargs(req)
+        # count_tokens rejects generation-only params.
+        for k in ("max_tokens", "stream", "thinking"):
+            kwargs.pop(k, None)
+        return int(client.messages.count_tokens(**kwargs).input_tokens)
+
     def complete(self, req: LLMRequest) -> LLMResponse:
         client = self._get_client()
         kwargs = self._build_kwargs(req)
