@@ -139,12 +139,25 @@ historical run for $0 — see [`docs/taxonomy.md`](docs/taxonomy.md).
   error, and `wrong_projection` was added as an eleventh label for right-logic /
   wrong-output-shape failures. Both were extensions to the rules, not a widening
   of the residual, and not a relaxation of the bar.
-- **The human-agreement figure does not exist yet.** The criterion is ≥100
-  hand-labelled failures at ≥90% agreement with a committed confusion matrix.
-  114 failures are available and labelling is in progress. **Until it lands, no
-  claim is made that these labels are correct** — only that they are
-  deterministic, and that a residual you can name is evidence where a residual
-  you summarise is not.
+- **The human-agreement criterion is NOT met, and the figure is published anyway.**
+  The criterion is ≥100 hand-labelled failures at ≥90% agreement with a committed
+  confusion matrix. Measured on the 114 pooled live failures: **55/114 = 48.25%**
+  (40.35% before gold-dispute adjudication). The matrix and the full analysis are
+  in [`docs/taxonomy-agreement.md`](docs/taxonomy-agreement.md). **Two caveats that
+  are part of the result, not footnotes to it:** the labels are *model-drafted and
+  human-adjudicated*, not independent hand labels, so they do not satisfy the
+  criterion's wording either; and a low figure from a reference of that provenance
+  does **not** establish that the rules are wrong — it locates where the two
+  disagree and nothing more. **No claim is made that these labels are correct**,
+  only that they are deterministic and that a residual you can name is evidence
+  where a residual you summarise is not.
+- **A by-product worth more than the figure: 9 BIRD gold statements are disputed**
+  with per-question reasoning in
+  [`corpus-manifest/gold_disputes.json`](corpus-manifest/gold_disputes.json) — a
+  wrong date literal, an `A OR B AND C` precedence bug, a `COUNT(CASE … ELSE 0 END)`
+  that is identically 1, and an `EXCEPT` returning the complement of what its
+  question asked. 12 were nominated, **9 accepted, 1 rejected, 2 left unresolved**;
+  declining 3 is what makes the other 9 worth reading.
 - The committed fixtures drive a **construction/regression** check, never a
   correctness figure: the same author wrote the mutation and the rule it trips,
   so a green run proves the code matches its author's intent. On a live run the

@@ -1,6 +1,94 @@
 {
-  "note": "Registry of question_ids whose BIRD gold is disputed by hand adjudication, analogous to benchmark-ceiling.json. Semantic gold disputes cannot be rule-detected (that is what the taxonomy's hand-adjudication pass is for); the classifier consults this registry and auto-assigns gold_disputed only when a gold objectively fails to execute. Empty until a live run produces failures to adjudicate.",
+  "note": "Registry of question_ids whose BIRD gold is disputed by hand adjudication, analogous to benchmark-ceiling.json. Semantic gold disputes cannot be rule-detected (that is what the taxonomy's hand-adjudication pass is for). The classifier consults this registry FIRST, at top precedence, and assigns gold_disputed to any question_id listed here; separately and independently it assigns gold_disputed when a gold fails to execute or fails to parse. Membership is therefore a claim that the gold is wrong, not a claim about the model's answer.",
+  "note_correction_2026-07-31": "This note previously read 'the classifier consults this registry and auto-assigns gold_disputed only when a gold objectively fails to execute', which describes narrower behaviour than classify.py implements: registry membership alone is sufficient and is checked before every other rule. Corrected rather than left, because a reader deciding what to put in this file would have been told it has no effect unless the gold also crashes.",
   "source": "dev.json",
   "release": "dev_20240627",
-  "disputes": []
+  "adjudication": {
+    "date": "2026-07-31",
+    "provenance": "Model-drafted pass over the 114 pooled live failures, reviewed by MF. Recorded as model-drafted-and-human-adjudicated, never as hand-labelled.",
+    "candidates_reviewed": 12,
+    "accepted": 9,
+    "rejected": 1,
+    "unresolved": 2,
+    "standard": "A dispute is accepted only where the gold objectively fails to express its own question - a wrong literal, an operator-precedence bug, a projection of the wrong entity, a contradiction of the question's own hint, or a result shape the question did not ask for. It is rejected where the prediction is independently wrong as well, because this label's definition is 'not the model's fault'. Candidates that need query execution to settle are left unresolved rather than assumed, and they remain plain disagreements.",
+    "guard": "Each candidate was adjudicated on its own gold against its own question, deliberately not on whether accepting it raises the taxonomy's agreement figure - accepting all 12 would have raised agreement more. That 3 of 12 were not accepted is the check reporting that it is able to decline."
+  },
+  "disputes": [
+    {
+      "question_id": 110,
+      "db_id": "financial",
+      "class": "wrong-literal",
+      "reason": "Gold hardcodes T3.date='1997-08-20' while the question asks for a transaction on 1998/9/2. The literal does not match the question at all."
+    },
+    {
+      "question_id": 218,
+      "db_id": "toxicology",
+      "class": "semantics",
+      "reason": "Question asks what percentage of carcinogenic molecules do NOT contain fluorine. Gold counts molecules having at least one non-fluorine atom (element <> 'f'), which is true of nearly every molecule; 'does not contain fluorine' requires molecules with ZERO fluorine atoms. Gold answers a different question."
+    },
+    {
+      "question_id": 679,
+      "db_id": "codebase_community",
+      "class": "wrong-entity-projected",
+      "reason": "Question asks for the post's id and title. Gold returns users.Id (T1.Id, from the users table), not posts.Id. The hint's reference to DisplayName is unused by the question, suggesting hint and gold were carried over from a different item."
+    },
+    {
+      "question_id": 1265,
+      "db_id": "thrombosis_prediction",
+      "class": "precedence-bug",
+      "reason": "WHERE RNP='negative' OR RNP='0' AND Admission='+' parses as A OR (B AND C), so the admission filter applies to only one branch. Gold also queries the glosses ('negative','0') where the hint states the stored values are '-' and '+-'."
+    },
+    {
+      "question_id": 1279,
+      "db_id": "thrombosis_prediction",
+      "class": "aggregate-bug",
+      "reason": "COUNT(CASE WHEN ... THEN ID ELSE 0 END) counts every row, because COUNT counts non-NULL values and 0 is non-NULL. The numerator therefore equals the denominator and the expression is identically 1. Gold also omits the *100 its own hint specifies for a percentage."
+    },
+    {
+      "question_id": 1404,
+      "db_id": "student_club",
+      "class": "wrong-entity-projected",
+      "reason": "Question asks for the type of expenses. Gold projects T1.type, which is the EVENT type, not the expense category. Gold also ignores the question's 'approved' qualifier and selects a bare column alongside an aggregate with no GROUP BY."
+    },
+    {
+      "question_id": 1531,
+      "db_id": "debit_card_specializing",
+      "class": "contradicts-hint",
+      "reason": "The hint defines average price per single item as Total(price)/Total(amount). Gold computes SUM(Price/Amount), the sum of per-row ratios, which is a different quantity. Gold contradicts its own stated hint."
+    },
+    {
+      "question_id": 696,
+      "db_id": "codebase_community",
+      "class": "wrong-entity-counted",
+      "reason": "Question asks for the number of POSTS carrying the 'careers' tag. Gold is COUNT(Id) FROM tags WHERE TagName='careers', which counts rows in the tags table and is 1 by construction. It cannot be a count of posts."
+    },
+    {
+      "question_id": 1322,
+      "db_id": "student_club",
+      "class": "inverted-and-wrong-shape",
+      "reason": "Question asks HOW MANY of the well-attended events are meetings. Gold uses EXCEPT to return the event NAMES that are NOT meetings - the complement of what was asked, and a name list rather than a count."
+    }
+  ],
+  "rejected": [
+    {
+      "question_id": 888,
+      "db_id": "formula_1",
+      "verdict": "not a dispute; the model error stands",
+      "reason": "Gold does under-project: the question says 'Name the circuit and location' and gold returns country and location without the circuit name. But the prediction is independently wrong - it matches races with LIKE '%European%' rather than the exact 'European Grand Prix' - so the task would fail against a corrected gold too. gold_disputed means 'not the model's fault', which does not hold here."
+    }
+  ],
+  "unresolved": [
+    {
+      "question_id": 1014,
+      "db_id": "formula_1",
+      "status": "remains a plain disagreement until executed",
+      "reason": "Gold returns one row for 'the lap records for the circuits in Italy', plural. Whether that is a gold defect or a deliberate restriction cannot be settled by reading; it needs both queries executed against the database."
+    },
+    {
+      "question_id": 1481,
+      "db_id": "debit_card_specializing",
+      "status": "remains a plain disagreement until executed",
+      "reason": "Gold divides segment sums by COUNT(CustomerID) over the whole joined set rather than by per-segment customer counts, which appears to contradict 'annual average consumption of the customers with the least amount of consumption' in each segment. The question is convoluted enough that this needs execution to settle."
+    }
+  ]
 }
