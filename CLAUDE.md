@@ -14,7 +14,21 @@ Text-to-SQL evaluation harness. Solo repo — measurement honesty is the point.
   line (tests / lint / mypy actually run) and a **Deferred:** note for anything left
   pending. **No trailers by standing rule** — neither a co-author nor a session link is
   added automatically. Both are per-commit decisions.
-- **Commit only when asked; don't push unless told** — pushes are batched.
+- **Commit only when asked; push in the same session as the commit.** ~~don't push unless
+  told — pushes are batched.~~ This repo is **public**, so an unpushed commit closes no
+  criterion for any actual reader and the artefact stops being the deliverable. **Hold
+  only for a stated reason** — work-in-progress you don't want visible, or an open
+  criterion whose README does not yet carry the honesty burden for it.
+  (Corrected 2026-07-31: the batching rule was written 2026-07-25 when this repo was
+  private and pre-ship, and it was accurate then. The repo went **public on 2026-07-30**,
+  at which point "pushes are batched" stopped naming a reason and started naming a delay.
+  **This does not reopen the deliberate divergence between the repo `CLAUDE.md` files** —
+  the vault entry that set them carries the revisit condition *"the vault's own working
+  rules change in a way the repo conventions should mirror"*, and the vault adopted
+  push-in-the-same-session for project repos on 2026-07-31, so this is that condition
+  firing rather than the decision being overturned. `mimic-iv-omop-etl` keeps the old
+  wording on purpose: still private, still pre-ship, so batching there still describes
+  something true.)
 - For code, docs, and plans: state success criteria before drafting; self-critique against them before delivering.
 
 ## Measurement honesty
