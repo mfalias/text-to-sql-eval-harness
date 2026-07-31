@@ -164,5 +164,12 @@ def harness_sha(root: str | Path | None = None) -> str:
             cwd=cwd, capture_output=True, text=True, timeout=5, check=True,
         ).stdout.strip()
         return f"{sha}-dirty" if dirty else sha
-    except Exception:
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        # Narrowed from a bare `except Exception` (2026-07-31, ruff BLE001). The
+        # set is complete for this call: FileNotFoundError and PermissionError are
+        # OSError; CalledProcessError and TimeoutExpired are SubprocessError; and
+        # text=True can raise UnicodeDecodeError on unexpected bytes. Narrowed
+        # rather than silenced with a noqa, but note the docstring's never-raises
+        # contract is the load-bearing part — it is pinned by
+        # test_harness_sha_never_raises_outside_a_repo, not by this tuple.
         return "unknown"

@@ -115,7 +115,6 @@ def run_suite(
         raise ValueError(f"unknown provider: {provider_name!r} (mock|anthropic)")
     cached = CachingProvider(provider, cache_dir)
     budget_exceeded: RequestBudgetExceeded | None = None
-    spend_exceeded: SpendCeilingExceeded | None = None
     sha = _harness_sha()
 
     # Pre-run cost estimate — the last of Now #2's live-only criteria. Built from
@@ -269,7 +268,6 @@ def run_suite(
                 try:
                     spend.charge(row_cost)
                 except SpendCeilingExceeded as exc:
-                    spend_exceeded = exc
                     termination = {
                         "reason": "spend_ceiling_exceeded",
                         "detail": str(exc),

@@ -131,6 +131,13 @@ The failure taxonomy and tool-call metrics are computed **offline from stored
 traces** (no model), so the rules can be rewritten and re-run over every
 historical run for $0 — see [`docs/taxonomy.md`](docs/taxonomy.md).
 
+> ⚠️ **Not true as of 2026-07-31, for traces written before the harness-SHA work.**
+> `TaskTrace.harness_sha` is a required field, so `TaskTrace.read` raises
+> `TypeError` on any trace that predates it — **all 230 traces in both live runs**.
+> The design property holds; the reader currently does not. Fix deliberately not
+> chosen yet: backfilling the field would fabricate provenance, and excluding old
+> traces would silently shrink what "every historical run" covers.
+
 ### What the taxonomy has and has not established
 
 - **`unclassified` is 0 of 114** real failures pooled from two live runs, against

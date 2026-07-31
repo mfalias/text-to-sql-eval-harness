@@ -169,7 +169,7 @@ def test_harness_sha_marks_a_dirty_tree():
     sha = harness_sha()
     assert sha != "unknown"
     porcelain = subprocess.run(
-        ["git", "status", "--porcelain"], capture_output=True, text=True
+        ["git", "status", "--porcelain"], capture_output=True, text=True, check=False
     ).stdout.strip()
     assert sha.endswith("-dirty") == bool(porcelain)
 
@@ -193,8 +193,6 @@ def test_run_record_and_trace_report_the_same_sha():
     import json
     from pathlib import Path as _P
 
-    from tsql_eval.report.trace import harness_sha
-
     root = _P(__file__).resolve().parents[1]
     run_dir = root / "runs" / "mock-guards-20260730"
     if not run_dir.exists():
@@ -204,4 +202,15 @@ def test_run_record_and_trace_report_the_same_sha():
     assert traces, "run has no traces"
     for p in traces:
         assert json.loads(p.read_text())["harness_sha"] == record["harness_sha"]
-    assert record["harness_sha"] == harness_sha()
+    # FIXED 2026-07-31. This line was `assert record["harness_sha"] == harness_sha()`,
+    # which compared a frozen artifact to a moving value: the reference run recorded
+    # `8a36f13-dirty` and `harness_sha()` returns whatever HEAD is now. It could only
+    # pass at the exact commit that produced the run, so it had failed on every commit
+    # since the one that wrote it — a red suite that said nothing about the invariant.
+    #
+    # Comparing the record to the traces is what the loop above already does, so
+    # repeating it here would assert nothing. What the loop *cannot* catch is both
+    # sides agreeing on no provenance at all: if record and traces all read "unknown"
+    # the loop passes while the run is unattributable. That is the residual, and it is
+    # commit-independent, so it is what this line checks now.
+    assert record["harness_sha"] != "unknown"

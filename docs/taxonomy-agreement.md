@@ -56,6 +56,42 @@ Diagonal in bold. `·` is zero.
 
 **And what did not go wrong:** `syntax_error` agreed **7/7** and `hallucinated_column` **1/1** — the branches grounded in an engine error rather than in a structural diff are the ones that hold. The disagreement is concentrated entirely in the structural-diff branches, which is a specific and actionable finding.
 
+## Isolating the rule-quality signal — added 2026-07-31
+
+The three causes above are not equally informative. Separating them changes what the figure means, and it changes which branch looks weak.
+
+**Method.** The engine's precedence is fixed and published (`classify.py`): `no_sql_produced` → `gold_disputed` → `syntax_error` → `timeout` → `hallucinated_table` → `hallucinated_column` → `empty_result` → `bad_join` → `wrong_aggregation` → `wrong_filter` → `wrong_projection`. A disagreement is called **precedence-consistent** when the hand label sits *strictly later* in that order than the engine's — the signature of a labeller picking the most salient fault where the engine correctly stopped at an earlier one.
+
+| | count | agreement |
+|---|---:|---|
+| Measured, as it stands | — | **55 / 114 = 48.25%** |
+| Disagreements that are precedence-consistent | **53 of 59** | — |
+| Residual `gold_disputed` (1 rejected + 2 unresolved) | 3 | — |
+| **Genuine rule-quality candidates** | **3** | — |
+| Upper bound, if *every* precedence-consistent case is protocol | — | **108 / 114 = 94.74%** |
+| Restricted to genuinely contested rows | — | 55 / 58 = 94.83% (n=58) |
+
+### ⚠️ 94.74% is an upper bound, not a corrected figure, and the reason is structural
+
+**The test cannot distinguish "the labeller ignored the precedence" from "the precedence is wrong."** Both produce a hand label ranked later than the engine's. Treating all 53 as protocol assumes the engine's ordering is correct, which is the thing under test — that is assuming the conclusion, and it is the same tuning-to-fit move in a new costume.
+
+**The test is also weak by construction at the bottom of the order.** `wrong_projection` is rank 11 of 11, so *any* disagreement where the hand label is `wrong_projection` is automatically "precedence-consistent" — the classification is nearly free for that branch and should not be read as evidence about it.
+
+**So both numbers stand and neither is the answer.** 48.25% is what was measured. 94.74% is what it would be if the protocol explanation were wholly right. The truth is between them and **no amount of re-reading this label set will locate it** — the label set was produced without the precedence stated, so it cannot answer whether the precedence is agreeable.
+
+### What the isolation *does* establish, and it corrects an earlier read
+
+**`wrong_filter` is not the weak branch.** It agreed 2 of 17, which looked like the worst result in the matrix — but **all 15 of its disagreements are precedence-consistent**: `wrong_filter` is rank 10, and the engine assigned `bad_join` (8), `wrong_aggregation` (9) or `empty_result` (7) — every one earlier. Under the published precedence the engine is right on all 15 by construction. **A branch that looks broken in the raw matrix and is fully explained by rank is the clearest single argument for doing this decomposition before acting on a confusion matrix.**
+
+**There are exactly 3 genuine rule-quality candidates in 114 failures**, and they share a direction and a branch:
+
+| n | hand | engine | reading |
+|---:|---|---|---|
+| 2 | `bad_join` | `wrong_aggregation` | labeller saw a join fault the structural diff did not |
+| 1 | `bad_join` | `wrong_projection` | same |
+
+All three have the hand label ranked **earlier** than the engine's — the one direction precedence cannot explain, because a labeller ignoring precedence produces the opposite error. **These are possible false negatives in the join-graph diff**, they are the only rule-quality signal the exercise produced, and they are 3 rows: minutes to adjudicate.
+
 ## The gold-dispute adjudication
 
 12 candidates the hand pass labelled `gold_disputed`. **9 accepted, 1 rejected, 2 left unresolved.** Full reasoning per question in `corpus-manifest/gold_disputes.json`.
@@ -76,7 +112,13 @@ The figures above are unaffected: the registry is consulted first and determinis
 
 ## What would close the criterion
 
-1. **An independent hand pass**, not a review of model output, on enough of the 114 to satisfy the wording. This is the binding item.
-2. **A labelling protocol stating the precedence order**, since cluster 1 is largely a protocol gap.
-3. **Triage of the genuine rule findings** in the structural-diff branches — as rule changes, argued individually, never as label edits.
-4. Execution of `qid 1014` and `qid 1481` to close the two unresolved disputes.
+**Done 2026-07-31:** the precedence order is now stated in `handlabel/LABELS.md`, at the top, with the `wrong_projection`-fires-last rule called out as the one most easily got wrong. It had lived only in `classify.py` and `docs/taxonomy.md` — neither of which a labeller opens.
+
+**The remaining sequence, cheapest-first, and deliberately not a full re-label yet:**
+
+1. **Adjudicate the 3 join-graph candidates.** 3 rows, minutes, and the only genuine rule signal in the set. If the join diff has false negatives, that is a rule change argued on its own merits.
+2. **A ~30-row *independent* blind pass with the precedence now stated** — stratified across branches, on rows drawn from the same 114. This is a **diagnostic, not a criterion run**: it does not meet the ≥100 bar and is not meant to. It exists to settle the one question the current label set cannot answer, and it makes a **falsifiable prediction** — if the protocol explanation is right, agreement should land near 95%; if it stays near 50%, the precedence order itself is contested, which is a design finding about the closed set rather than a labelling problem.
+3. **Then, and only then, the full independent pass** on ≥100 rows to actually close the criterion. Sequenced last on purpose: it is the expensive item, it must be independent rather than a review of model output to fix the provenance half, and running it before step 2 would spend it on an untested hypothesis. If step 2 comes in near 95%, this is likely to pass; if it does not, the closed set needs work first and the pass would have been wasted.
+4. Execute `qid 1014` and `qid 1481` to close the two unresolved gold disputes.
+
+**Why not a targeted re-label of just the structural-diff branches**, which is the obvious cheaper option: `wrong_filter` and `wrong_projection` are precisely the branches whose disagreement is *fully* precedence-shaped, so re-labelling them would mostly measure whether the labeller read the new protocol — not whether the rules are right. The cheap targeted option aims at the part that is already explained.

@@ -6,6 +6,16 @@ derived **offline** — no model, no LLM judge — so the taxonomy can be rewrit
 and re-run over every historical run for **$0** (`scripts/run_taxonomy.py --run
 <id>` reads `runs/<id>/tasks/*.json` and never calls out).
 
+> ⚠️ **Correction, 2026-07-31 — currently false for pre-existing traces.**
+> `TaskTrace.harness_sha` is a **required** field, so `TaskTrace.read` raises
+> `TypeError` on every trace written before it: **0 of 230 traces across both live
+> runs are readable**, and `run_taxonomy.py` therefore cannot re-run over them.
+> The $0 property is a statement about the design and it still holds; the reader
+> is what broke it. **The fix is an open decision, deliberately not taken here** —
+> backfilling the field onto old traces would fabricate provenance they never
+> recorded, and defaulting it on read has to say what a SHA-less trace *means*
+> without letting it pass as one whose SHA was merely unknown.
+
 ## The closed label set
 
 Applied only to failed tasks (`ex == 0`); passing tasks get no label. Exactly one
