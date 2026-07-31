@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path as _Path
+
 import pytest
 
 from tsql_eval.providers import pricing
 from tsql_eval.providers.base import Usage
+
+_ROOT = _Path(__file__).resolve().parents[1]
 
 
 def test_plain_input_output_cost():
@@ -214,3 +218,48 @@ def test_run_record_and_trace_report_the_same_sha():
     # the loop passes while the run is unattributable. That is the residual, and it is
     # commit-independent, so it is what this line checks now.
     assert record["harness_sha"] != "unknown"
+
+
+def test_pre_field_trace_reads_as_provenance_absent_not_unknown(tmp_path):
+    """A trace written before `harness_sha` existed must be readable, and must not
+    claim its provenance was checked.
+
+    Found 2026-07-31: making `harness_sha` required broke `TaskTrace.read` for every
+    trace that predates it — 0 of 230 across both live runs — which silently made
+    the "re-run the taxonomy over every historical run for $0" property false.
+    """
+    import json
+
+    from tsql_eval.report.trace import NO_SHA_RECORDED, TaskTrace
+
+    src = min((_ROOT / "runs" / "mock-guards-20260730" / "tasks").glob("*.json"))
+    d = json.loads(src.read_text())
+    d.pop("harness_sha", None)
+    p = tmp_path / "pre_field.json"
+    p.write_text(json.dumps(d))
+
+    t = TaskTrace.read(p)
+    assert t.harness_sha == NO_SHA_RECORDED
+    # The whole point of a separate sentinel: absent is not ambiguous.
+    assert t.harness_sha != "unknown"
+
+
+def test_the_sentinel_is_read_only_and_never_written(tmp_path):
+    """Reading is widened; writing is not. A new trace cannot acquire the sentinel
+    by omission — the constructor still demands a real value, so the only way to get
+    `no_sha_recorded` is to read a file that genuinely predates the field."""
+    import json
+
+    from tsql_eval.report.trace import NO_SHA_RECORDED, TaskTrace
+
+    src = min((_ROOT / "runs" / "mock-guards-20260730" / "tasks").glob("*.json"))
+    d = json.loads(src.read_text())
+    d.pop("harness_sha", None)
+    p = tmp_path / "pre_field.json"
+    p.write_text(json.dumps(d))
+
+    t = TaskTrace.read(p)
+    out = json.loads((t.write(tmp_path / "out")).read_text())
+    # Round-tripping preserves the sentinel rather than upgrading it to a real SHA:
+    # rewriting the file must not invent provenance the original never had.
+    assert out["harness_sha"] == NO_SHA_RECORDED

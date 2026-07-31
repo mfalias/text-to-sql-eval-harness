@@ -6,15 +6,40 @@ derived **offline** — no model, no LLM judge — so the taxonomy can be rewrit
 and re-run over every historical run for **$0** (`scripts/run_taxonomy.py --run
 <id>` reads `runs/<id>/tasks/*.json` and never calls out).
 
-> ⚠️ **Correction, 2026-07-31 — currently false for pre-existing traces.**
-> `TaskTrace.harness_sha` is a **required** field, so `TaskTrace.read` raises
-> `TypeError` on every trace written before it: **0 of 230 traces across both live
-> runs are readable**, and `run_taxonomy.py` therefore cannot re-run over them.
-> The $0 property is a statement about the design and it still holds; the reader
-> is what broke it. **The fix is an open decision, deliberately not taken here** —
-> backfilling the field onto old traces would fabricate provenance they never
-> recorded, and defaulting it on read has to say what a SHA-less trace *means*
-> without letting it pass as one whose SHA was merely unknown.
+### Provenance on old traces — `no_sha_recorded`
+
+> **Broken 2026-07-31, fixed the same day.** Making `TaskTrace.harness_sha` a
+> **required** field meant `TaskTrace.read` raised `TypeError` on every trace
+> written before it — **0 of 230 across both live runs** — so the $0 property above
+> was false for exactly the runs that produced every quotable number. Recorded
+> because of how it failed: the field was added by the criterion-7 work, nothing
+> re-read an old trace afterwards, and no test covered the older format, so a
+> published property broke silently and stayed broken.
+
+A trace with no `harness_sha` key now reads back as **`NO_SHA_RECORDED`**
+(`"no_sha_recorded"`), and that value is deliberately **not** `"unknown"`:
+
+| value | means |
+|---|---|
+| a SHA, e.g. `8a36f13` | the run is reproducible from that commit |
+| `8a36f13-dirty` | the tree had uncommitted changes; **not** reproducible from any commit |
+| `"unknown"` | **provenance ambiguous** — the field *was* written, and git could not answer (no repo, no git, a tarball) |
+| `"no_sha_recorded"` | **provenance absent** — the trace predates the field, so nobody ever asked |
+
+**Why the distinction is worth a separate constant.** Both are unquotable, so
+collapsing them looks harmless. It is not: `"unknown"` is a fact about a *run* —
+someone checked and git had no answer — while `no_sha_recorded` is a fact about a
+*file format*. Merging them would let a trace nobody ever asked about read as one
+that was asked and came back empty, which is a claim the artefact cannot support.
+Same discipline as `gold_disputed` versus `unclassified`: a residual you can name
+is evidence, one you fold into a neighbouring bucket is a fabricated number.
+
+**Reading is widened; writing is not.** The sentinel is supplied only in
+`TaskTrace.read`, never as a dataclass default, so constructing a trace still
+requires a real `harness_sha` and a new run cannot acquire the sentinel by
+omission. Round-tripping an old trace preserves it rather than upgrading it —
+rewriting a file must not invent provenance the original never had. **No SHA is
+backfilled or inferred anywhere.** Both properties are pinned by tests.
 
 ## The closed label set
 

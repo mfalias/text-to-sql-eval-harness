@@ -92,6 +92,28 @@ The three causes above are not equally informative. Separating them changes what
 
 All three have the hand label ranked **earlier** than the engine's — the one direction precedence cannot explain, because a labeller ignoring precedence produces the opposite error. **These are possible false negatives in the join-graph diff**, they are the only rule-quality signal the exercise produced, and they are 3 rows: minutes to adjudicate.
 
+## The 3 join-graph candidates, adjudicated — 2 confirmed, 1 rejected
+
+These were the only disagreements where the hand label ranked *earlier* than the engine's, the one direction precedence cannot explain. Adjudicated against `sqlanalysis.join_edges`, read rather than assumed.
+
+**`join_edges` collects only `EQ` predicates linking columns of two different tables.** It therefore does **not** capture the join *type*, and does **not** capture non-`EQ` join predicates. Two of the three land exactly there:
+
+| task | hand | engine | verdict |
+|---|---|---|---|
+| `iter:328` | `bad_join` | `wrong_aggregation` | ✅ **confirmed rule finding** |
+| `smoke:390` | `bad_join` | `wrong_projection` | ✅ **confirmed rule finding** |
+| `iter:484` | `bad_join` | `wrong_aggregation` | ❌ **rejected** — the join graph genuinely matches |
+
+**`iter:328` — non-`EQ` join predicates are invisible.** Gold joins `atom`↔`bond` on `molecule_id` alone. The prediction joins the same two tables on `molecule_id` **plus** a pair of `LIKE` conditions pattern-matching `bond_id` against `atom_id` — a materially different and much stricter join. Because the `LIKE`s are not `exp.EQ`, `join_edges` returns an identical edge set for both, `bad_join` never fires, and the label falls through to `wrong_aggregation` on a `DISTINCT` difference. A `DISTINCT` mismatch is a far weaker signal than a fabricated join predicate.
+
+**`smoke:390` — the join *type* is invisible, and it corrupts a later rule.** Gold `INNER JOIN`s `cards`↔`legalities` on `uuid`; the prediction `LEFT JOIN`s the same tables on the same key. Same edge set, so no `bad_join`. **The second-order effect is the more serious half:** `wrong_projection` is defined to fire *only once joins, aggregation and filters have all matched*, so a false negative in the join diff let `wrong_projection` fire when its own precondition was not satisfied. **A gap in an earlier rule silently corrupts a later one**, which is a stronger statement than "one label was wrong".
+
+**`iter:484` — rejected.** The prediction joins `cards`↔`foreign_data` on `uuid` and `cards`↔`sets` on `setCode`/`code`; so does gold. The edge sets genuinely match and the difference is a `MAX` subquery filter, so the engine's `wrong_aggregation` is defensible and the hand label is not supported. *Recorded separately:* the rationale for this one actually argues that **gold** is wrong — it orders by cost descending with no `LIMIT` for a question asking for "the highest" — which makes it a **possible missed `gold_disputed`**. It is **not** retro-nominated to the registry, because relabelling a case after the fact to make a disagreement disappear is the move the anti-circularity rule forbids. Logged as a candidate for the next adjudication pass.
+
+**Both confirmed findings share one root cause: `join_edges` captures *which* columns are joined, not *how*.** That is a single, specific, actionable defect rather than two.
+
+**Deliberately not fixed here.** Changing the join signature is a rule change, it would move labels across the whole corpus, and this repo's standing rule is that a disagreement is evidence about the rules and a rule change gets argued on its own merits. **Note also what fixing it would do to the headline figure: it would raise agreement**, which is exactly why it should be argued before it is implemented rather than after.
+
 ## The gold-dispute adjudication
 
 12 candidates the hand pass labelled `gold_disputed`. **9 accepted, 1 rejected, 2 left unresolved.** Full reasoning per question in `corpus-manifest/gold_disputes.json`.
@@ -116,8 +138,14 @@ The figures above are unaffected: the registry is consulted first and determinis
 
 **The remaining sequence, cheapest-first, and deliberately not a full re-label yet:**
 
-1. **Adjudicate the 3 join-graph candidates.** 3 rows, minutes, and the only genuine rule signal in the set. If the join diff has false negatives, that is a rule change argued on its own merits.
-2. **A ~30-row *independent* blind pass with the precedence now stated** — stratified across branches, on rows drawn from the same 114. This is a **diagnostic, not a criterion run**: it does not meet the ≥100 bar and is not meant to. It exists to settle the one question the current label set cannot answer, and it makes a **falsifiable prediction** — if the protocol explanation is right, agreement should land near 95%; if it stays near 50%, the precedence order itself is contested, which is a design finding about the closed set rather than a labelling problem.
+1. ✅ **Done — the 3 join-graph candidates are adjudicated** (section above): 2 confirmed as one root-cause rule finding, 1 rejected. The rule change itself is raised, not made.
+2. ⏳ **Ready and waiting on an independent labeller — `handlabel/diagnostic-30-blind.csv`.** 30 rows, `YOUR_LABEL` empty, engine label withheld, drawn from the same blind original. This is a **diagnostic, not a criterion run**: it does not meet the ≥100 bar and is not meant to.
+
+   **Sampling: simple random, seed `20260731`, deliberately *not* stratified.** Stratifying by branch would guarantee coverage of the contested labels but would over-weight rare ones, so the resulting rate would not be comparable to the 48.25% it is meant to be tested against. An unbiased sample keeps the comparison honest; the mix that fell out is 16 simple / 8 moderate / 6 challenging, 26 `iter` / 4 `smoke`, 1 flagged `needs_care`.
+
+   **The falsifiable prediction, stated before the labels exist:** if the protocol explanation is right, agreement should land **near 95%**; if it stays **near 50%**, the precedence order itself is contested and that is a design finding about the closed set rather than a labelling problem. At n=30 the interval is wide (roughly ±18pp near 50%), which is ample to separate two hypotheses that far apart and is why 30 is enough.
+
+   **It must be labelled independently** — not by reviewing a model's proposals — or it re-inherits the provenance problem it exists to help escape.
 3. **Then, and only then, the full independent pass** on ≥100 rows to actually close the criterion. Sequenced last on purpose: it is the expensive item, it must be independent rather than a review of model output to fix the provenance half, and running it before step 2 would spend it on an untested hypothesis. If step 2 comes in near 95%, this is likely to pass; if it does not, the closed set needs work first and the pass would have been wasted.
 4. Execute `qid 1014` and `qid 1481` to close the two unresolved gold disputes.
 

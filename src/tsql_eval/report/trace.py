@@ -30,6 +30,15 @@ from typing import Any
 
 from ..providers.base import Attempt, LLMResponse, Usage
 
+#: Provenance ABSENT — the trace predates the `harness_sha` field, so no commit was
+#: ever recorded for it. Deliberately distinct from `"unknown"`, which is provenance
+#: AMBIGUOUS: the field was written and git could not answer (no repo, no git, a
+#: tarball). Merging them would let a trace nobody ever asked about read as one that
+#: was asked and came back empty. Neither is quotable, and the difference still
+#: matters: `"unknown"` is a fact about a run, this is a fact about a file format.
+#: Only `TaskTrace.read` may produce it; nothing writes it into a new trace.
+NO_SHA_RECORDED = "no_sha_recorded"
+
 
 @dataclass
 class Step:
@@ -120,6 +129,16 @@ class TaskTrace:
         with open(path) as fh:
             d = json.load(fh)
         steps = [Step(**s) for s in d.pop("steps")]
+        # A trace written before `harness_sha` existed has no provenance field at
+        # all. That is NOT the same as `"unknown"`, which means the field was
+        # written and git could not answer; this means nobody ever asked. Reusing
+        # `"unknown"` would merge the two and quietly assert that a pre-field trace
+        # was checked. See NO_SHA_RECORDED.
+        #
+        # Defaulted on READ only, never on the dataclass: constructing a TaskTrace
+        # still requires `harness_sha`, so a writer cannot silently omit it and land
+        # the sentinel on a new trace. Reading is widened; writing is not.
+        d.setdefault("harness_sha", NO_SHA_RECORDED)
         return cls(steps=steps, **d)
 
 

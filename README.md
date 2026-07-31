@@ -15,8 +15,9 @@ not built, and no cross-model comparison is claimed here.
 > **Status: the harness runs live and is not finished.** What exists: corpus and
 > `evaluation.py` parity, the agent and trace recording, the replay cache, the
 > failure taxonomy, and two live runs on Claude Haiku 4.5. What does not: the
-> taxonomy's human-agreement figure (labelling in progress), the 25-trace
-> hand-check, and a second provider. Each is called out below where it belongs —
+> taxonomy's human-agreement figure (measured at 48.25%, criterion NOT met) and a
+> second provider. The 25-trace hand-check is **done**: 25 traces, 125
+> comparisons, zero mismatches (`scripts/handcheck_traces.py`). Each is called out below where it belongs —
 > **no number that does not exist is implied to be forthcoming.**
 
 ## What it measures
@@ -131,12 +132,15 @@ The failure taxonomy and tool-call metrics are computed **offline from stored
 traces** (no model), so the rules can be rewritten and re-run over every
 historical run for $0 — see [`docs/taxonomy.md`](docs/taxonomy.md).
 
-> ⚠️ **Not true as of 2026-07-31, for traces written before the harness-SHA work.**
-> `TaskTrace.harness_sha` is a required field, so `TaskTrace.read` raises
-> `TypeError` on any trace that predates it — **all 230 traces in both live runs**.
-> The design property holds; the reader currently does not. Fix deliberately not
-> chosen yet: backfilling the field would fabricate provenance, and excluding old
-> traces would silently shrink what "every historical run" covers.
+> **Broken and fixed on 2026-07-31.** Making `harness_sha` a required field meant
+> `TaskTrace.read` raised on every trace written before it — all 230 in both live
+> runs — so this property was false for exactly the runs that produced every
+> quotable number. Such a trace now reads as **`no_sha_recorded`**, which is
+> deliberately distinct from `"unknown"`: *absent* provenance (nobody ever asked)
+> is not *ambiguous* provenance (the field was written and git could not answer).
+> **No SHA is backfilled or inferred** — reading is widened, writing is not, so a
+> new run cannot acquire the sentinel by omission. See
+> [`docs/taxonomy.md`](docs/taxonomy.md#provenance-on-old-traces--no_sha_recorded).
 
 ### What the taxonomy has and has not established
 
