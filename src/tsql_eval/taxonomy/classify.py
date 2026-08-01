@@ -153,7 +153,7 @@ def classify(
 
     ps, gs = sa.signatures(pred_ast), sa.signatures(gold_ast)
 
-    if ps.joins != gs.joins or ps.tables != gs.tables:
+    if ps.joins != gs.joins or ps.tables != gs.tables or ps.join_shape != gs.join_shape:
         return Verdict(
             Label.BAD_JOIN,
             {
@@ -161,6 +161,17 @@ def classify(
                 "extra_edges": _edges(ps.joins - gs.joins),
                 "pred_tables": sorted(ps.tables),
                 "gold_tables": sorted(gs.tables),
+                # Set when the edge sets and tables agree and only *how* they are
+                # joined differs — join type, or a non-EQ cross-table predicate in
+                # ON. Before 2026-08-01 these were invisible and the label fell
+                # through to a later rule whose own precondition was unsatisfied.
+                "shape_only": (
+                    ps.joins == gs.joins
+                    and ps.tables == gs.tables
+                    and ps.join_shape != gs.join_shape
+                ),
+                "pred_shape": _shape(ps.join_shape),
+                "gold_shape": _shape(gs.join_shape),
             },
         )
     if ps.agg != gs.agg:
@@ -204,6 +215,22 @@ def classify(
 
 def _edges(edges: set[frozenset[sa.ColKey]]) -> list[list[list[Any]]]:
     return sorted([sorted([list(c) for c in e]) for e in edges])
+
+
+def _shape(shape: frozenset[Any]) -> list[str]:
+    """Render the join shape for evidence: readable, stable, JSON-safe.
+
+    ``(edge, join_type)`` renders as ``a.x=b.y [LEFT]``; a non-EQ cross-table
+    marker renders as ``like(a, b)``.
+    """
+    out: list[str] = []
+    for item in shape:
+        if len(item) == 2 and isinstance(item[0], frozenset):
+            cols = sorted(f"{t}.{c}" for t, c in item[0])
+            out.append(f"{'='.join(cols)} [{item[1]}]")
+        else:
+            out.append(f"{item[0]}({', '.join(item[1])})")
+    return sorted(out)
 
 
 def _agg(a: sa.AggSignature) -> dict[str, Any]:

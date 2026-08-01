@@ -83,6 +83,80 @@ def test_structural_discrimination():
         "SELECT a.x FROM a JOIN b ON a.id = b.aid",
         _ex(True, pred_rows=3),
     ) is Label.BAD_JOIN
+
+
+# --- join shape: how the tables are joined, not only which columns ------------
+# Added 2026-08-01 per docs/join-signature-prereg.md. Before this the edge set
+# alone was compared, so INNER-vs-LEFT and a fabricated LIKE join were both
+# invisible and the label fell through to a later rule whose own precondition
+# (joins, aggregation and filters all matched) was not satisfied.
+
+
+def test_join_type_difference_is_bad_join():
+    """Identical edge set, INNER vs LEFT. Was wrong_projection; now bad_join."""
+    verdict = classify(
+        final_sql="SELECT a.x, a.y FROM a LEFT JOIN b ON a.id = b.aid",
+        gold_sql="SELECT a.x FROM a INNER JOIN b ON a.id = b.aid",
+        catalog=CATALOG,
+        execution=_ex(True, pred_rows=157),
+        question_id=1,
+    )
+    assert verdict.label is Label.BAD_JOIN
+    # The projection also differs; bad_join must win, and the evidence must say
+    # the edges matched so a reader is not sent looking for a missing edge.
+    assert verdict.evidence["shape_only"] is True
+    assert verdict.evidence["missing_edges"] == []
+
+
+def test_noneq_join_predicate_is_bad_join():
+    """A LIKE join alongside a real equality. The equality matches gold, so the
+    edge set matches; the LIKE is the fabricated join and must be seen."""
+    verdict = classify(
+        final_sql="SELECT a.x FROM a JOIN b ON (a.y LIKE b.z AND a.id = b.aid)",
+        gold_sql="SELECT a.x FROM a JOIN b ON a.id = b.aid",
+        catalog=CATALOG,
+        execution=_ex(True, pred_rows=1),
+        question_id=1,
+    )
+    assert verdict.label is Label.BAD_JOIN
+    assert verdict.evidence["shape_only"] is True
+
+
+def test_comma_join_equals_inner_join():
+    """The INNER default is load-bearing: a comma join parses as kind='CROSS'
+    with no ON, and must not diff against an explicit INNER JOIN. Without this
+    normalisation the rule fires on two queries that mean the same thing."""
+    assert _label(
+        "SELECT a.x FROM a, b WHERE a.id = b.aid",
+        "SELECT a.x FROM a INNER JOIN b ON a.id = b.aid",
+        _ex(True, pred_rows=3),
+    ) is not Label.BAD_JOIN
+
+
+def test_bare_join_equals_inner_join():
+    assert _label(
+        "SELECT a.x FROM a JOIN b ON a.id = b.aid",
+        "SELECT a.x FROM a INNER JOIN b ON a.id = b.aid",
+        _ex(True, pred_rows=3),
+    ) is not Label.BAD_JOIN
+
+
+def test_single_table_filter_in_on_does_not_fire():
+    """Only *cross-table* non-EQ predicates are join-shaped. A single-table
+    filter inside ON is a filter, and flagging it would fire bad_join on
+    gold-shaped SQL.
+
+    **Asymmetric on purpose.** The predicate sits in ON for the prediction and in
+    WHERE for gold, so a marker that wrongly fired on single-table predicates
+    would appear on one side only and produce a diff. A symmetric fixture cannot
+    catch that mutation — the spurious marker would appear on both sides and
+    cancel, which is exactly what the first version of this test did.
+    """
+    assert _label(
+        "SELECT a.x FROM a JOIN b ON (a.id = b.aid AND a.y > 5)",
+        "SELECT a.x FROM a JOIN b ON a.id = b.aid WHERE a.y > 5",
+        _ex(True, pred_rows=3),
+    ) is not Label.BAD_JOIN
     # Same tables + joins, dropped GROUP BY -> wrong_aggregation.
     assert _label(
         "SELECT COUNT(*) FROM a",

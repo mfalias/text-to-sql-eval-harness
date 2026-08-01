@@ -174,9 +174,18 @@ def _is_join_eq(cond: exp.Expression, amap: dict[str, str]) -> bool:
 def join_edges(ast: exp.Expression) -> set[frozenset[ColKey]]:
     """Undirected join edges: EQ predicates linking columns of two different
     tables, from both explicit ON clauses and old-style WHERE joins."""
-    amap = _alias_map(ast)
+    return _eq_edges(ast, _alias_map(ast))
+
+
+def _eq_edges(node: exp.Expression, amap: dict[str, str]) -> set[frozenset[ColKey]]:
+    """EQ edges under ``node``, resolved against a caller-supplied alias map.
+
+    Split out so a subtree (an ``ON`` clause) can be scanned with the *query's*
+    alias map — building one from the subtree alone would find no ``FROM`` and
+    resolve every alias to nothing.
+    """
     edges: set[frozenset[ColKey]] = set()
-    for eq in ast.find_all(exp.EQ):
+    for eq in node.find_all(exp.EQ):
         left, right = eq.left, eq.right
         if isinstance(left, exp.Column) and isinstance(right, exp.Column):
             lt, rt = _col_table(left, amap), _col_table(right, amap)
@@ -185,6 +194,80 @@ def join_edges(ast: exp.Expression) -> set[frozenset[ColKey]]:
                     frozenset({(lt, left.name.lower()), (rt, right.name.lower())})
                 )
     return edges
+
+
+def _normalise_join_type(join: exp.Join) -> str:
+    """``LEFT OUTER`` -> ``LEFT``; absent -> ``INNER``.
+
+    **The INNER default is load-bearing.** A bare ``JOIN`` and an explicit
+    ``INNER JOIN`` are the same operation, and a comma join parses as
+    ``kind='CROSS'`` with no ``ON`` — its linking equality lives in ``WHERE``.
+    Without this normalisation, gold's ``INNER JOIN ... ON`` would diff against a
+    prediction's equivalent ``FROM a, b WHERE a.x = b.y`` and fire ``bad_join``
+    on two queries that mean the same thing.
+    """
+    side, kind = (join.side or "").upper(), (join.kind or "").upper()
+    combined = f"{side} {kind}".strip()
+    if combined in ("", "INNER", "OUTER", "CROSS"):
+        return "INNER"
+    return combined.replace(" OUTER", "")
+
+
+def _noneq_join_predicates(on: exp.Expression | None, amap: dict[str, str]) -> set[Any]:
+    """Non-``EQ`` predicates inside ``ON`` that link two *different* tables.
+
+    Deliberately not "any non-``EQ`` predicate in ``ON``": gold's own
+    ``ON a.x = b.y AND a.z > 5`` carries a single-table filter inside ``ON``, and
+    flagging that would fire ``bad_join`` on gold-shaped SQL. Only cross-table
+    predicates are join-shaped.
+    """
+    marks: set[Any] = set()
+    if on is None:
+        return marks
+    for node in on.walk():
+        if isinstance(node, exp.EQ) or not isinstance(node, exp.Binary):
+            continue
+        if isinstance(node, exp.Connector):
+            continue
+        tables = {_col_table(c, amap) for c in node.find_all(exp.Column)}
+        tables.discard(None)
+        if len(tables) >= 2:
+            marks.add((node.key.lower(), tuple(sorted(cast(set[str], tables)))))
+    return marks
+
+
+def join_shape(ast: exp.Expression) -> frozenset[Any]:
+    """Join graph including *how* each edge is joined, not only *which* columns.
+
+    Three parts, per ``docs/join-signature-prereg.md``:
+
+    1. equality edges — as ``join_edges``;
+    2. the normalised join type carried by each edge;
+    3. markers for non-``EQ`` cross-table predicates inside ``ON``.
+
+    ``join_edges`` alone collects only ``EQ`` predicates between two tables, so
+    ``INNER`` vs ``LEFT`` was invisible (``smoke:390``: 24 gold rows vs 157) and a
+    fabricated ``LIKE`` join was invisible (``iter:328``: 5 vs 1). Both let a
+    later rule fire with its own precondition unsatisfied — ``wrong_projection``
+    states that joins, aggregation *and* filters have all matched.
+
+    Edges appearing outside any ``ON`` (old-style ``WHERE`` joins) are typed
+    ``INNER``, which is what they are.
+    """
+    amap = _alias_map(ast)
+    shape: set[Any] = set()
+    on_edges: set[frozenset[ColKey]] = set()
+    for join in ast.find_all(exp.Join):
+        jtype = _normalise_join_type(join)
+        on = join.args.get("on")
+        edges = _eq_edges(on, amap) if on is not None else set()
+        on_edges |= edges
+        for edge in edges:
+            shape.add((edge, jtype))
+        shape |= _noneq_join_predicates(on, amap)
+    for edge in _eq_edges(ast, amap) - on_edges:
+        shape.add((edge, "INNER"))
+    return frozenset(shape)
 
 
 @dataclass(frozen=True)
@@ -251,6 +334,7 @@ def filter_signature(ast: exp.Expression) -> frozenset[str]:
 @dataclass
 class Signatures:
     joins: set[frozenset[ColKey]] = field(default_factory=set)
+    join_shape: frozenset[Any] = frozenset()
     agg: AggSignature = field(default_factory=AggSignature)
     filters: frozenset[str] = frozenset()
     tables: set[str] = field(default_factory=set)
@@ -286,6 +370,7 @@ def projection_signature(ast: exp.Expression) -> tuple[str, ...]:
 def signatures(ast: exp.Expression) -> Signatures:
     return Signatures(
         joins=join_edges(ast),
+        join_shape=join_shape(ast),
         agg=agg_signature(ast),
         filters=filter_signature(ast),
         tables=_scope_tables(ast),
