@@ -4,6 +4,12 @@ Criterion: **≥100 hand-labelled real failures at ≥90% agreement with the eng
 
 **Result: 55 / 114 = 48.25%. The criterion is not met.** It fails on the number, and it fails independently on provenance. Both are recorded here rather than deferred, because a criterion that is missed is evidence about the rules and the deferral existed to make exactly this outcome possible.
 
+> **STATUS — closed 2026-08-01, and the project ships with it open.** This criterion is **not met and will not be reopened**. It was closed with a *stated basis* rather than a redefined metric, and the project ships with the limitation documented rather than resolved. **No further labelling pass is planned or forthcoming.**
+>
+> The document below was written on 2026-07-31, while the criterion was still live work, and its analysis stands. Everything from 2026-08-01 — the independent diagnostic, the attestation, the co-occurring-fault ceiling, and the closure itself — is in [**What closed the criterion**](#what-closed-the-criterion--2026-08-01) at the end, which **replaces** the forward-looking plan this file used to end with.
+>
+> **Why it is closed rather than pursued:** agreement collapses where structural faults co-occur, and on this corpus **91.0% of structural failures carry two or more**. A metric that forces exactly one primary label cannot approach 90% here. That finding reads no labels at all, so it does not depend on the provenance caveat below — and it is reproducible: `scripts/fault_counts.py`.
+
 ## Provenance — read this before using the labels
 
 **The labels are model-drafted and human-adjudicated (2026-07-31), not independent hand labels.** A model proposed a label and a written rationale for each of the 114 pooled failures; the maintainer reviewed each one. `docs/hand_labels.jsonl` carries the same warning in its header.
@@ -112,7 +118,13 @@ These were the only disagreements where the hand label ranked *earlier* than the
 
 **Both confirmed findings share one root cause: `join_edges` captures *which* columns are joined, not *how*.** That is a single, specific, actionable defect rather than two.
 
-**Deliberately not fixed here.** Changing the join signature is a rule change, it would move labels across the whole corpus, and this repo's standing rule is that a disagreement is evidence about the rules and a rule change gets argued on its own merits. **Note also what fixing it would do to the headline figure: it would raise agreement**, which is exactly why it should be argued before it is implemented rather than after.
+**Deliberately not fixed here.** Changing the join signature is a rule change, it would move labels across the whole corpus, and this repo's standing rule is that a disagreement is evidence about the rules and a rule change gets argued on its own merits. ~~**Note also what fixing it would do to the headline figure: it would raise agreement**, which is exactly why it should be argued before it is implemented rather than after.~~
+
+> **IMPLEMENTED 2026-08-01 as `573f5f3`, and the prediction in the struck sentence was wrong.** The signature was widened to carry join *type* and non-`EQ` predicates, pre-registered in [`join-signature-prereg.md`](join-signature-prereg.md) **before** any implementation so the ordering is in the git log.
+>
+> **It did not raise agreement. Measured delta: +0.00pp** — 55/114 = 48.25% before and after. The struck claim generalised from the two confirmed findings, which were the only rows whose hand label already said `bad_join`; corpus-wide the same fix also breaks two rows that previously agreed on a later label. **2 gains, 2 losses, 2 neutral.**
+>
+> **So the change was adopted on whether the signature is right, having been shown to buy nothing on the number** — which is the position the pre-registration existed to create, and a cleaner outcome than if it had helped.
 
 ## The gold-dispute adjudication
 
@@ -126,27 +138,85 @@ These were the only disagreements where the hand label ranked *earlier* than the
 
 **The guard on this step, stated because it is the obvious place to cheat.** Populating a dispute registry from the rows that disagree with the engine is editing a fixture so a rule passes — the exact move the anti-circularity rule forbids. Each candidate was therefore adjudicated on its own gold against its own question, deliberately not on whether accepting it would raise agreement; **accepting all 12 would have raised the figure further.** That 3 of 12 were declined is the check reporting that it can decline. The before/after figures are both published above for the same reason.
 
-## Known defect found while doing this
+## Known defect found while doing this — ✅ RESOLVED 2026-07-31
 
-**The taxonomy can no longer be re-run over the runs that produced every quotable number.** `TaskTrace.harness_sha` was added as a **required** field by the criterion-7 work, so `TaskTrace.read` raises `TypeError` on any trace written before it — which is both live runs. The project's stated property that *"the taxonomy can be rewritten and re-run over every historical run for free"* is currently false.
+**The taxonomy can no longer be re-run over the runs that produced every quotable number.** `TaskTrace.harness_sha` was added as a **required** field by the criterion-7 work, so `TaskTrace.read` raises `TypeError` on any trace written before it — which is both live runs. The project's stated property that *"the taxonomy can be rewritten and re-run over every historical run for free"* is ~~currently false~~ **true again as of `8692528`**.
 
-The figures above are unaffected: the registry is consulted first and deterministically in `classify.py`, so its effect on stored labels was applied directly rather than by re-running. **Recorded, not fixed here** — the fix is a decision about what a trace with no recorded SHA should be taken to mean, and backfilling the field would fabricate provenance.
+The figures above are unaffected: the registry is consulted first and deterministically in `classify.py`, so its effect on stored labels was applied directly rather than by re-running. ~~**Recorded, not fixed here** — the fix is a decision about what a trace with no recorded SHA should be taken to mean, and backfilling the field would fabricate provenance.~~
 
-## What would close the criterion
+> **RESOLVED 2026-07-31 (`8692528`).** A trace with no `harness_sha` key reads back as the sentinel **`no_sha_recorded`**, deliberately *not* `"unknown"`: the sentinel is **provenance absent** (nobody ever asked), `"unknown"` is **provenance ambiguous** (the field was written and git could not answer). Merging them would let a trace nobody asked about read as one that was asked.
+>
+> **Reading is widened; writing is not.** The sentinel exists only in `TaskTrace.read`, never as a dataclass default, so a new run cannot acquire it by omission and **no SHA is backfilled or inferred**. **230/230 previously unreadable traces now load.**
+>
+> *Independently re-confirmed 2026-08-09:* `scripts/fault_counts.py` reads every trace in both live runs from a clean checkout, which is the property being claimed rather than an assertion about it.
 
-**Done 2026-07-31:** the precedence order is now stated in `handlabel/LABELS.md`, at the top, with the `wrong_projection`-fires-last rule called out as the one most easily got wrong. It had lived only in `classify.py` and `docs/taxonomy.md` — neither of which a labeller opens.
+## What closed the criterion — 2026-08-01
 
-**The remaining sequence, cheapest-first, and deliberately not a full re-label yet:**
+*This section replaces the forward-looking plan this document used to end with. That plan sequenced a 30-row diagnostic, then a full independent ≥100-row pass. **The diagnostic ran. The ≥100 pass did not, and will not** — the diagnostic and the analysis under it are why.*
 
-1. ✅ **Done — the 3 join-graph candidates are adjudicated** (section above): 2 confirmed as one root-cause rule finding, 1 rejected. The rule change itself is raised, not made.
-2. ⏳ **Ready and waiting on an independent labeller — `handlabel/diagnostic-30-blind.csv`.** 30 rows, `YOUR_LABEL` empty, engine label withheld, drawn from the same blind original. This is a **diagnostic, not a criterion run**: it does not meet the ≥100 bar and is not meant to.
+**Done 2026-07-31, and it stands:** the precedence order is now stated in `handlabel/LABELS.md`, at the top, with the `wrong_projection`-fires-last rule called out as the one most easily got wrong. It had lived only in `classify.py` and `docs/taxonomy.md` — neither of which a labeller opens. **That is the finding, not the fix:** a protocol gap cost roughly a fifth of an agreement figure and was invisible because the rule existed, just not where it was needed.
 
-   **Sampling: simple random, seed `20260731`, deliberately *not* stratified.** Stratifying by branch would guarantee coverage of the contested labels but would over-weight rare ones, so the resulting rate would not be comparable to the 48.25% it is meant to be tested against. An unbiased sample keeps the comparison honest; the mix that fell out is 16 simple / 8 moderate / 6 challenging, 26 `iter` / 4 `smoke`, 1 flagged `needs_care`.
+### The 30-row independent diagnostic — **56.67%**, the contested branch
 
-   **The falsifiable prediction, stated before the labels exist:** if the protocol explanation is right, agreement should land **near 95%**; if it stays **near 50%**, the precedence order itself is contested and that is a design finding about the closed set rather than a labelling problem. At n=30 the interval is wide (roughly ±18pp near 50%), which is ample to separate two hypotheses that far apart and is why 30 is enough.
+`handlabel/diagnostic-30-blind.csv`: 30 rows, engine label withheld, **simple random at seed `20260731`, deliberately not stratified** so the rate stays comparable to the 48.25% it was built to test. Mix: 16 simple / 8 moderate / 6 challenging, 26 `iter` / 4 `smoke`.
 
-   **It must be labelled independently** — not by reviewing a model's proposals — or it re-inherits the provenance problem it exists to help escape.
-3. **Then, and only then, the full independent pass** on ≥100 rows to actually close the criterion. Sequenced last on purpose: it is the expensive item, it must be independent rather than a review of model output to fix the provenance half, and running it before step 2 would spend it on an untested hypothesis. If step 2 comes in near 95%, this is likely to pass; if it does not, the closed set needs work first and the pass would have been wasted.
-4. Execute `qid 1014` and `qid 1481` to close the two unresolved gold disputes.
+**The prediction was recorded before the labels existed:** near **95%** would confirm that the disagreement is a protocol artefact; near **50%** would mean the precedence order itself is contested, which is a design finding about the closed set.
 
-**Why not a targeted re-label of just the structural-diff branches**, which is the obvious cheaper option: `wrong_filter` and `wrong_projection` are precisely the branches whose disagreement is *fully* precedence-shaped, so re-labelling them would mostly measure whether the labeller read the new protocol — not whether the rules are right. The cheap targeted option aims at the part that is already explained.
+| | |
+|---|---|
+| Agreement | **17/30 = 56.67%** (Wilson 95% CI **[39.2%, 72.6%]**) |
+| Distance from the two branches | **6.7pp** from 50% · **38.3pp** from 95% |
+| vs the 48.25% it tests | two-proportion **z = 0.82** — indistinguishable at n=30 |
+
+**The protocol explanation did not confirm.** And **56.67% vs 48.25% is not an improvement** — at these sample sizes the two figures cannot be separated, so the +8.42pp must not be read as a gain.
+
+Decomposition of the 13 disagreements: **10 precedence-consistent, 2 hand-earlier, 1 off-ladder.** The off-ladder row (`iter:1359`) returned `unclassified` — the *engine's* residual, which is not on the labelling ladder at all. Logged as an open case with **no rule and no default label**, because one instance is not enough to generalise from.
+
+### Provenance: this figure is clean, and it is the only one that is
+
+**The 30 rows were labelled fully independently** (maintainer attestation, 2026-08-01): no reference to the 114-row labels, no model drafting, no model review. **So 56.67% is the first provenance-clean agreement figure this project has** — it is not subject to the objection that disqualifies the 48.25% in the Provenance section above.
+
+**It closes neither half of the criterion**: below the bar, and n=30 is not ≥100.
+
+**One number here must not be over-read.** The 30 independent labels agree with the earlier model-drafted 114 on **27/30 = 90.0%**. That is **intra-rater (test–retest), not inter-rater** — the same person adjudicated the 114 and labelled the 30 a day apart on overlapping rows, and an attestation can cover *consulting* the earlier labels but not *recalling* them. It is **corroboration, and it is not load-bearing.** The argument below needs no labels at all.
+
+### The ceiling: co-occurring structural faults
+
+Reproducible — **`scripts/fault_counts.py`**, artifact `evidence/fault-counts.json`. **Fault counts are computed from SQL structure alone and read no labels**, so this half of the evidence is independent of every provenance caveat above.
+
+A *fault* is a difference from gold in one of four dimensions: **joins/tables · aggregation · filters · projection**. A row is *structural* if it reaches the structural-diff step of the precedence at all. Of the **114** pooled failures, **89 are structural**; the other **25** are `gold_disputed` 9 · `empty_result` 8 · `syntax_error` 7 · `hallucinated_column` 1, and the four signature comparisons say nothing about them.
+
+| difficulty | n | mean faults | exactly 1 | 2 or more | % 2+ |
+|---|---:|---:|---:|---:|---:|
+| simple | 43 | 2.60 | 6 | 37 | 86.0% |
+| moderate | 28 | 2.68 | 2 | 26 | 92.9% |
+| challenging | 18 | 3.17 | **0** | 18 | **100.0%** |
+| **all structural** | **89** | **2.74** | **8** | **81** | **91.0%** |
+
+**Every challenging failure in the corpus carries two or more faults. None carries exactly one.**
+
+Agreement against fault count *(this cross-tab uses the hand labels, so it inherits their provenance)*:
+
+| co-occurring faults | agreement |
+|---|---|
+| 1 | 7/8 = 87.5% — **see the caveat below** |
+| 2 | 13/30 = 43.3% |
+| 3 | 11/28 = 39.3% |
+| 4 | 7/23 = 30.4% |
+
+> **⚠️ The one-fault cell is published and deliberately not leaned on.** 7/8 carries a 95% Wilson interval of **[52.9%, 97.8%]** — it supports no conclusion in either direction, and it must **not** be used to argue the taxonomy is "near the bar". Its predecessor was no better: 8/10 = 80.0% spans **[49.0%, 94.3%]**. **The ceiling argument does not rest on this cell.** It rests on the fault distribution above, which needs no labels and has a tight interval (91.0%, CI [83.3%, 95.4%]).
+
+**These figures are stated at `573f5f3`, and they moved.** The table was originally computed at `7b5e5e2` and read **79/89 = 88.8%** at 2+ faults, 10 rows at exactly one, mean 2.67, and 8/10 at one fault. **Both are correct for their own commit.** The join-signature widening of `573f5f3` added dimensions to the comparison, and adding dimensions can only turn a false-equal into a true-unequal — so **fault counts can only rise**, and two rows crossed from one fault to two. The script reproduces the original table cell-for-cell when run at `7b5e5e2`, which is how the shift was established as *mechanical* rather than as a defect in either version.
+
+### The decision: not met, stated basis, metric unchanged
+
+**On a corpus where 91.0% of structural failures carry two or more co-occurring faults, a metric that forces exactly one primary label cannot approach 90% agreement.** The precedence order resolves the tie deterministically; a human resolves it by salience; the two need not coincide, and **neither is wrong**. That makes this a **design limitation of single-primary-label scoring**, not a rule-quality problem — which is why more rule work would not close it.
+
+**The metric was not amended, and no ceiling number is claimed.** Agreement has been published four times under one definition (48.25% measured, 94.74% as a precedence upper bound, 56.67% independent, and the 90.0% cross-check). Redefining *agreement* after a low number invites more scrutiny than it resolves, and it is the metric-side twin of the rule-tuning the anti-circularity rule already forbids. What is stated is the **basis** — the table above — not a figure, because no ceiling figure was measured.
+
+**What this does not establish.** It is a statement about **this corpus and this closed set**, from one model on two suites. 114 is not 1,534. The residual is designed to surface a further cluster and is provably still able to fire.
+
+### The two remaining items from the old plan, resolved
+
+- **The 3 join-graph candidates** — adjudicated (section above): 2 confirmed, 1 rejected. The rule change was pre-registered and **implemented** as `573f5f3`; it moved 6 rows and changed agreement by **+0.00pp**.
+- **`qid 1014` and `qid 1481`** — still unresolved, still counted as plain disagreements, which is the conservative direction. They do not change the conclusion: adjudicating both in the labeller's favour moves agreement by under 2pp against a 42pp shortfall.

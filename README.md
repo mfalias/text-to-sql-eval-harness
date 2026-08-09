@@ -14,11 +14,20 @@ not built, and no cross-model comparison is claimed here.
 
 > **Status: the harness runs live and is not finished.** What exists: corpus and
 > `evaluation.py` parity, the agent and trace recording, the replay cache, the
-> failure taxonomy, and two live runs on Claude Haiku 4.5. What does not: the
-> taxonomy's human-agreement figure (measured at 48.25%, criterion NOT met) and a
+> failure taxonomy, and two live runs on Claude Haiku 4.5. What does not: a
 > second provider. The 25-trace hand-check is **done**: 25 traces, 125
 > comparisons, zero mismatches (`scripts/handcheck_traces.py`). Each is called out below where it belongs —
 > **no number that does not exist is implied to be forthcoming.**
+>
+> **The human-agreement criterion is closed and NOT met — 55/114 = 48.25% against
+> a ≥90% bar — and it will not be reopened.** The figure exists and is published;
+> it is the *criterion* that failed, on the number and independently on
+> provenance. It is closed with a stated basis rather than a redefined metric,
+> because agreement collapses where structural faults co-occur and **91.0% of
+> structural failures in this corpus carry two or more**. That finding reads no
+> labels, and it is reproducible: `scripts/fault_counts.py`. Full record in
+> [`docs/taxonomy-agreement.md`](docs/taxonomy-agreement.md). **No further
+> labelling pass is planned.**
 
 ## What it measures
 
@@ -162,6 +171,25 @@ historical run for $0 — see [`docs/taxonomy.md`](docs/taxonomy.md).
   disagree and nothing more. **No claim is made that these labels are correct**,
   only that they are deterministic and that a residual you can name is evidence
   where a residual you summarise is not.
+- **Why the criterion is closed rather than pursued — and this half reads no
+  labels at all.** A *fault* is a difference from gold in joins/tables,
+  aggregation, filters or projection, computed from SQL structure alone. Of the
+  114 pooled failures, **89 are structural**, and **81 of those 89 (91.0%, 95% CI
+  [83.3, 95.4]) carry two or more co-occurring faults**; every *challenging*
+  failure carries 2+ and **none carries exactly one**. When a prediction has three
+  faults at once, "exactly one primary label" forces a choice that precedence
+  makes deterministically and a human makes by salience — and the two need not
+  coincide, with neither being wrong. **So this is a design limitation of
+  single-primary-label scoring, not a rule-quality problem**, which is why more
+  rule work would not close it. Reproduce with `scripts/fault_counts.py`
+  (artifact: `evidence/fault-counts.json`). **The metric was not amended and no
+  ceiling *number* is claimed** — none was measured; what is stated is the basis.
+  *Figures are at `573f5f3`; the same table read 79/89 = 88.8% at `7b5e5e2`,
+  because widening the join signature can only turn a false-equal into a
+  true-unequal. Both are correct for their own commit.*
+  *(Agreement at exactly one fault is 7/8 = 87.5%, 95% CI [52.9, 97.8] — published
+  for completeness and **not** evidence of anything at that denominator. The
+  ceiling argument rests on the distribution above, not on this cell.)*
 - **A by-product worth more than the figure: 9 BIRD gold statements are disputed**
   with per-question reasoning in
   [`corpus-manifest/gold_disputes.json`](corpus-manifest/gold_disputes.json) — a
