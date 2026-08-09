@@ -1,0 +1,80 @@
+{
+  "generated_by": "scripts/fault_counts.py",
+  "runs": [
+    "live-iter-20260730",
+    "live-smoke-20260729"
+  ],
+  "pooled_failures": 114,
+  "structural_rows": 89,
+  "non_structural_rows": 25,
+  "non_structural_by_label": {
+    "gold_disputed": 9,
+    "empty_result": 8,
+    "syntax_error": 7,
+    "hallucinated_column": 1
+  },
+  "fault_definition": [
+    "joins/tables/join_shape",
+    "aggregation",
+    "filters",
+    "projection"
+  ],
+  "by_difficulty": {
+    "simple": {
+      "n": 43,
+      "mean_faults": 2.6,
+      "exactly_1": 6,
+      "two_or_more": 37,
+      "pct_2plus": 86.0
+    },
+    "moderate": {
+      "n": 28,
+      "mean_faults": 2.68,
+      "exactly_1": 2,
+      "two_or_more": 26,
+      "pct_2plus": 92.9
+    },
+    "challenging": {
+      "n": 18,
+      "mean_faults": 3.17,
+      "exactly_1": 0,
+      "two_or_more": 18,
+      "pct_2plus": 100.0
+    }
+  },
+  "totals": {
+    "n": 89,
+    "mean_faults": 2.74,
+    "exactly_1": 8,
+    "two_or_more": 81,
+    "pct_2plus": 91.0
+  },
+  "agreement_by_fault_count": {
+    "1": {
+      "n": 8,
+      "agree": 7,
+      "rate": 87.5
+    },
+    "2": {
+      "n": 30,
+      "agree": 13,
+      "rate": 43.3
+    },
+    "3": {
+      "n": 28,
+      "agree": 11,
+      "rate": 39.3
+    },
+    "4": {
+      "n": 23,
+      "agree": 7,
+      "rate": 30.4
+    }
+  },
+  "overall_agreement": {
+    "n": 114,
+    "agree": 55,
+    "rate": 48.25
+  },
+  "gate_anomalies": []
+}
