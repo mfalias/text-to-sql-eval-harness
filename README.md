@@ -1,222 +1,196 @@
 # text-to-sql-eval-harness
 
-An evaluation harness for text-to-SQL agents, run against the
-[BIRD](https://bird-bench.github.io/) benchmark.
+This project tests how well an AI agent turns questions into SQL. It runs the agent on
+the [BIRD](https://bird-bench.github.io/) benchmark and reports whether each query was
+right, whether the agent looked at the database schema before writing, how it failed
+when it failed, what each answer cost, and which tasks broke after a prompt or model
+change.
 
-**The harness is the deliverable; the agent is the specimen.** The agent here is
-deliberately simple. What this repo is actually about is measuring one: whether
-its SQL is right, whether it looked at the schema before writing, *how* it fails
-when it fails, what each answer cost, and what broke when you changed the prompt.
+**The test harness is the point, not the agent.** The agent is deliberately simple.
 
-Built for multiple providers behind one interface. **Only the Anthropic client
-exists today** — the second adapter and the routing/fallback work it enables are
-not built, and no cross-model comparison is claimed here.
+## Main results
 
-> **Status: the harness runs live and is not finished.** What exists: corpus and
-> `evaluation.py` parity, the agent and trace recording, the replay cache, the
-> failure taxonomy, and two live runs on Claude Haiku 4.5. What does not: a
-> second provider. The 25-trace hand-check is **done**: 25 traces, 125
-> comparisons, zero mismatches (`scripts/handcheck_traces.py`). Each is called out below where it belongs —
-> **no number that does not exist is implied to be forthcoming.**
->
-> **The human-agreement criterion is closed and NOT met — 55/114 = 48.25% against
-> a ≥90% bar — and it will not be reopened.** The figure exists and is published;
-> it is the *criterion* that failed, on the number and independently on
-> provenance. It is closed with a stated basis rather than a redefined metric,
-> because agreement collapses where structural faults co-occur and **91.0% of
-> structural failures in this corpus carry two or more**. That finding reads no
-> labels, and it is reproducible: `scripts/fault_counts.py`. Full record in
-> [`docs/taxonomy-agreement.md`](docs/taxonomy-agreement.md). **No further
-> labelling pass is planned.**
+- **Scoring:** the harness agrees task for task with BIRD's official `evaluation.py`
+  ([docs/parity.md](docs/parity.md)).
+- **Tool-call checks:** 25 agent runs were checked by hand, 125 comparisons in all, with
+  zero mismatches (`scripts/handcheck_traces.py`).
+- **Failure labels:** two live runs gave 114 real failures. The rules put a specific label
+  on all of them, so `unclassified` is 0 of 114 against a bar of under 5%.
+- **Agreement with human labels: NOT MET.** The rules matched the reference labels on 55
+  of 114 failures, 48.25%, against a bar of at least 90%. This criterion is closed, and no
+  further labelling is planned. [Why](#why-the-agreement-criterion-is-closed) is below.
+- **Benchmark errors:** 9 of BIRD's own reference answers are recorded as disputed, with
+  reasons, in [corpus-manifest/gold_disputes.json](corpus-manifest/gold_disputes.json).
 
-## What it measures
+This README quotes no accuracy figure for the agent. That figure may only come from the
+`holdout` suite ([docs/suites.md](docs/suites.md)), and
+[its log](docs/holdout-log.md) records no run.
 
-| | |
-|---|---|
-| **Execution accuracy** | Predicted SQL run against ground truth, result sets compared. Verified task-for-task against BIRD's official `evaluation.py`. |
-| **Tool-call correctness** | Did it retrieve the schema *before* writing SQL? Table precision/recall vs the gold query. Invalid calls, and recovery after an error. |
-| **Failure taxonomy** | Every failure gets exactly one of **eleven** labels — hallucinated column/table, bad join, syntax error, timeout, wrong aggregation, wrong filter, wrong projection, empty result, no SQL produced, disputed gold, plus an explicit `unclassified` residual. Rule-based and deterministic; **no LLM judge in the primary path.** |
-| **Cost and latency** | Per task and per model call, read from the API response rather than estimated. |
-| **Regression gating** | A prompt or model change reports *what broke*, by task ID — not just a delta. |
+## How to run it
 
-## Corpus
-
-Two BIRD corpora, used for different things and never conflated:
-
-- **Full dev** (1,534 pairs) — the primary suite. Everything quoted comes from
-  here, including the primary `evaluation.py` parity check.
-- **Mini-Dev** (500 SELECT-only pairs) — a cheaper secondary parity pass. It is
-  harder than full dev (20% challenging vs 9.5%), so it pressures more
-  comparison edge cases — but it is *different data*, not a subset, so it
-  cannot stand in for parity on full dev.
-
-**The databases are not committed.** `data/` is gitignored; fetch them yourself:
+You need Python 3.11 or later. The BIRD databases are not included, so the second step
+downloads them into `data/`, which git ignores.
 
 ```bash
-./scripts/fetch_corpus.sh            # download + extract
-./scripts/fetch_corpus.sh --verify-only   # re-check against committed hashes
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+./scripts/fetch_corpus.sh                 # download and extract
+./scripts/fetch_corpus.sh --verify-only   # check the files against committed hashes
 ```
 
-Checksums for every archive and database file live in `corpus-manifest/`, so a
-later re-fetch can be verified byte-identical to the one these results were
-produced against.
+Then try it with a scripted stand-in for the model, which needs no API key:
 
-**Read `docs/corpus.md` before comparing any number here to a published one.**
-Results get reported as "BIRD dev accuracy" when the underlying run was full
-dev, a ~10% per-database sample, Mini-Dev, or an older/cleaned split. Those are
-not the same number.
-
-## Suites
-
-Frozen, committed, content-hashed — the loader refuses a manifest whose task
-list no longer matches its hash. `make suites` rebuilds them byte-identically.
-
-| suite | n | scorable | role |
-|---|---|---|---|
-| `holdout` | 300 | **298** | Milestones only; never touched in development ([log](docs/holdout-log.md)) |
-| `iter` | 200 | 200 | Day-to-day iteration |
-| `smoke` | 30 | 30 | Every code change |
-| `parity-full` | 220 | 219 | Primary `evaluation.py` parity check |
-| `parity-mini` | 500 | 499 | Secondary parity pass |
-
-`holdout` / `iter` / `smoke` are **mutually disjoint by construction** — cells
-are shuffled once and sliced by a cursor, so no task can be issued twice. The
-holdout is the structural fix for a flaw project 1 shipped with: its validation
-set was used for checkpoint selection, so it never gave a clean generalisation
-estimate. Details and per-suite claim limits: [`docs/suites.md`](docs/suites.md).
-
-**Two tasks are excluded from every scorable denominator.** `question_id` 518
-and 701 have gold queries needing ~278 s and ~272 s against BIRD's own 30 s
-timeout, so *no* system can score 1 on them — including one that emits the gold
-SQL verbatim. The full-dev ceiling is 1532/1534 = 99.87%. See
-[`docs/parity.md`](docs/parity.md).
-
-## Safety properties
-
-- Databases are opened **read-only**; predicted SQL is **SELECT-only**. A
-  predicted `DROP TABLE` is refused, not executed.
-- Per-query timeout, so a pathological prediction cannot hang a run.
-- **Two independent spend guards, neither substituting for the other.** A
-  request ceiling counts outbound HTTP calls *including retries* and refuses the
-  next one before it is issued — it assumes nothing and bounds a runaway loop. A
-  pre-run `count_tokens` estimate (free, no credits) sets a **1.2× spend
-  ceiling** checked after each task — it samples after the money is spent, so it
-  catches a run that is systematically pricier than modelled, not a runaway one.
-  See `src/tsql_eval/providers/spend.py` for why both are needed.
-- **Every run record names the harness commit that produced it**, with a
-  `-dirty` marker when the tree was modified. A dirty run cannot be reproduced
-  from any commit, and that is worth knowing before quoting a number off it.
-
-## Layout
-
-```
-src/tsql_eval/
-  corpus/     load + validate BIRD, build suite manifests
-  agent/      the specimen: tool loop, prompts, schema tools, runner
-  providers/  provider interface, mock + Anthropic client, replay cache, pricing
-  scoring/    execution accuracy, parity with evaluation.py
-  taxonomy/   rule-based failure labels + tool-call metrics from stored traces
-  report/     run records, traces, static HTML
-suites/       committed manifests — frozen question-ID lists
-fixtures/     committed mock-provider scenarios (mock_smoke/)
-corpus-manifest/  committed checksums (the corpus itself is not)
-docs/
+```bash
+make agent-smoke   # run the agent on 30 tasks
+make taxonomy      # label the failures and check the tool calls
+make parity        # compare the scorer with BIRD's evaluation.py
 ```
 
-The agent runs against either a **fixture-backed mock** (no key, no network) or
-the **real Anthropic API**, behind one interface — see
-[`docs/agent.md`](docs/agent.md). Every run record states which, in first-class
-fields, because the distinction is the difference between a measurement and a
-demonstration:
+**Results from the stand-in must not be quoted.** They show that the code works and say
+nothing about any model.
 
-**No accuracy or cost figure from a mock run may be quoted.** EX is fixed by the
-fixtures (`accuracy_source: synthetic-fixtures`), cost is synthetic
-(`usage_source: synthetic-mock`), and the record carries `quotable: false` with
-the HTML report opening on a NOT-QUOTABLE banner. `quotable` additionally
-requires the run to have *completed*: a run that died at task 150 has real
-numbers over a truncated, non-random prefix of its suite, which is the shape most
-easily mistaken for a result.
+A live run calls the Anthropic API and costs money. It needs `ANTHROPIC_API_KEY`, set in
+the environment or in a `.env` file:
 
-The failure taxonomy and tool-call metrics are computed **offline from stored
-traces** (no model), so the rules can be rewritten and re-run over every
-historical run for $0 — see [`docs/taxonomy.md`](docs/taxonomy.md).
+```bash
+.venv/bin/python scripts/run_agent.py --suite smoke --provider anthropic
+```
 
-> **Broken and fixed on 2026-07-31.** Making `harness_sha` a required field meant
-> `TaskTrace.read` raised on every trace written before it — all 230 in both live
-> runs — so this property was false for exactly the runs that produced every
-> quotable number. Such a trace now reads as **`no_sha_recorded`**, which is
-> deliberately distinct from `"unknown"`: *absent* provenance (nobody ever asked)
-> is not *ambiguous* provenance (the field was written and git could not answer).
-> **No SHA is backfilled or inferred** — reading is widened, writing is not, so a
-> new run cannot acquire the sentinel by omission. See
-> [`docs/taxonomy.md`](docs/taxonomy.md#provenance-on-old-traces--no_sha_recorded).
+## Limits
 
-### What the taxonomy has and has not established
+- Only the Anthropic client exists. A second provider, and the routing and fallback work
+  it would allow, are not built, and no comparison between models is claimed.
+- The human labels were drafted by a model and then reviewed by a person. They are not
+  independent hand labels, so they miss the criterion's wording as well as its number.
+- A low match against labels like these does not show that the rules are wrong. It shows
+  where the two disagree. No claim is made that the rule labels are correct, only that the
+  same input always gets the same label.
+- Two tasks, `question_id` 518 and 701, are left out of every score. Their reference
+  queries need about 278 and 272 seconds against BIRD's 30-second limit, so no system can
+  pass them. The most any system can score on the full dev set is 1532/1534 = 99.87%.
+- Published "BIRD dev accuracy" figures can come from the full dev set, a sample of about
+  10% per database, Mini-Dev, or an older split. Read [docs/corpus.md](docs/corpus.md)
+  before comparing any of them with a number from here.
 
-- **`unclassified` is 0 of 114** real failures pooled from two live runs, against
-  a `<5%` bar. It reached that after two rule extensions driven by real data: an
-  engine refusal on a **dialect mismatch** (SQLite has no `YEAR()`) is a syntax
-  error, and `wrong_projection` was added as an eleventh label for right-logic /
-  wrong-output-shape failures. Both were extensions to the rules, not a widening
-  of the residual, and not a relaxation of the bar.
-- **The human-agreement criterion is NOT met, and the figure is published anyway.**
-  The criterion is ≥100 hand-labelled failures at ≥90% agreement with a committed
-  confusion matrix. Measured on the 114 pooled live failures: **55/114 = 48.25%**
-  (40.35% before gold-dispute adjudication). The matrix and the full analysis are
-  in [`docs/taxonomy-agreement.md`](docs/taxonomy-agreement.md). **Two caveats that
-  are part of the result, not footnotes to it:** the labels are *model-drafted and
-  human-adjudicated*, not independent hand labels, so they do not satisfy the
-  criterion's wording either; and a low figure from a reference of that provenance
-  does **not** establish that the rules are wrong — it locates where the two
-  disagree and nothing more. **No claim is made that these labels are correct**,
-  only that they are deterministic and that a residual you can name is evidence
-  where a residual you summarise is not.
-- **Why the criterion is closed rather than pursued — and this half reads no
-  labels at all.** A *fault* is a difference from gold in joins/tables,
-  aggregation, filters or projection, computed from SQL structure alone. Of the
-  114 pooled failures, **89 are structural**, and **81 of those 89 (91.0%, 95% CI
-  [83.3, 95.4]) carry two or more co-occurring faults**; every *challenging*
-  failure carries 2+ and **none carries exactly one**. When a prediction has three
-  faults at once, "exactly one primary label" forces a choice that precedence
-  makes deterministically and a human makes by salience — and the two need not
-  coincide, with neither being wrong. **So this is a design limitation of
-  single-primary-label scoring, not a rule-quality problem**, which is why more
-  rule work would not close it. Reproduce with `scripts/fault_counts.py`
-  (artifact: `evidence/fault-counts.json`). **The metric was not amended and no
-  ceiling *number* is claimed** — none was measured; what is stated is the basis.
-  *Figures are at `573f5f3`; the same table read 79/89 = 88.8% at `7b5e5e2`,
-  because widening the join signature can only turn a false-equal into a
-  true-unequal. Both are correct for their own commit.*
-  *(Agreement at exactly one fault is 7/8 = 87.5%, 95% CI [52.9, 97.8] — published
-  for completeness and **not** evidence of anything at that denominator. The
-  ceiling argument rests on the distribution above, not on this cell.)*
-- **A by-product worth more than the figure: 9 BIRD gold statements are disputed**
-  with per-question reasoning in
-  [`corpus-manifest/gold_disputes.json`](corpus-manifest/gold_disputes.json) — a
-  wrong date literal, an `A OR B AND C` precedence bug, a `COUNT(CASE … ELSE 0 END)`
-  that is identically 1, and an `EXCEPT` returning the complement of what its
-  question asked. 12 were nominated, **9 accepted, 1 rejected, 2 left unresolved**;
-  declining 3 is what makes the other 9 worth reading.
-- The committed fixtures drive a **construction/regression** check, never a
-  correctness figure: the same author wrote the mutation and the rule it trips,
-  so a green run proves the code matches its author's intent. On a live run the
-  check correctly reports *not applicable* rather than inventing a number.
+## Detail
 
-## Licence and what is not in this repo
+### What it measures
 
-Code: **Apache-2.0** — see [`LICENSE`](LICENSE).
+| Measure | How |
+|---|---|
+| Execution accuracy | Runs the predicted and reference SQL and compares the results |
+| Tool-call correctness | Whether the schema was read before SQL was written, which tables were looked up against those needed, invalid calls, and recovery after an error |
+| Failure label | Exactly one of eleven labels per failure, or `unclassified`. Set by fixed rules, with no LLM judge in the primary path |
+| Cost and latency | Per task and per model call, read from the API response and not estimated |
+| Regressions | Which tasks broke after a change, by task ID, not only the change in score |
 
-**The BIRD corpus is not redistributed here, and that is enforced rather than
-intended.** BIRD is CC BY-SA 4.0, and ShareAlike attaches to derivatives, so
-nothing in this repository contains corpus SQL, questions, or result values:
-`data/` is gitignored, `evidence/` holds metadata only (task ids, scores,
-timings, reasons), and the hand-label review files — which necessarily do contain
-gold SQL — are generated locally into a gitignored `handlabel/` directory. Only
-the resulting `task_key -> label` pairs are committed. Upstream terms and the
-citation requirement are recorded in [`docs/corpus.md`](docs/corpus.md).
+The eleven labels are hallucinated table, hallucinated column, bad join, syntax error,
+timeout, wrong aggregation, wrong filter, wrong projection, empty result, no SQL produced
+and disputed gold. Labels are worked out from saved runs without calling a model, so the
+rules can be changed and rerun on old runs for $0 ([docs/taxonomy.md](docs/taxonomy.md)).
 
-Also deliberately absent, so each reads as a decision rather than an oversight:
-**no serving surface** (no API, no container — a CLI and a static HTML report are
-the deliverable), **no LLM judge** in the primary scoring or labelling path, and
-**no leaderboard attempt** — the agent may be mediocre, which is arguably better,
-since a harness that only works on a strong agent measures nothing.
+Reaching 0 unclassified took two additions to the rules, both prompted by real failures:
+SQL written for another database's dialect now counts as a syntax error, and
+`wrong_projection` was added for right logic with the wrong output columns. The 5% bar did
+not change.
+
+### Why the agreement criterion is closed
+
+The criterion asked for at least 100 hand-labelled failures and at least 90% agreement.
+The result was 55/114 = 48.25%, or 40.35% before the disputed BIRD answers were settled.
+
+The main reason does not depend on the human labels. Many failed queries are wrong in
+several ways at once: in their joins or tables, aggregation, filters or output columns. Of
+the 114 failures, 89 differ from the reference in structure, and **81 of those 89 (91.0%,
+95% CI 83.3 to 95.4) have two or more such faults**. Every failure on a challenging task
+has at least two. The rules must pick one label, and they pick by a fixed order. A person
+picks the fault that stands out. The two can differ without either being wrong.
+
+So this is a limit of giving each failure a single label, and better rules would not
+remove it. The metric was not changed, and no maximum possible score is claimed, because
+none was measured. `scripts/fault_counts.py` reproduces the counts, saved in
+`evidence/fault-counts.json`.
+
+- The counts are for commit `573f5f3`. At `7b5e5e2` the same table read 79/89 = 88.8%,
+  because the later version compares joins more strictly. Both are right for their commit.
+- Where a failure had exactly one fault, agreement was 7/8 = 87.5% (95% CI 52.9 to 97.8).
+  Eight cases are too few to show anything.
+
+[docs/taxonomy-agreement.md](docs/taxonomy-agreement.md) has the full analysis and the
+confusion matrix.
+
+### Disputed BIRD answers
+
+12 reference answers were nominated as wrong: 9 were accepted, 1 was rejected and 2 are
+unresolved. The accepted ones include a wrong date, an `A OR B AND C` precedence bug, a
+`COUNT(CASE … ELSE 0 END)` that is always 1, and an `EXCEPT` that returns the opposite of
+what was asked.
+
+### Test sets
+
+Two BIRD sets are used and never mixed. **Full dev** (1,534 questions) is the main one, and
+everything quoted comes from it. **Mini-Dev** (500 questions, SELECT only) is a second
+check of the scorer. It is harder (20% challenging against 9.5%), but it is different data
+and not a subset, so it cannot replace full dev.
+
+| Suite | Tasks | Use |
+|---|---|---|
+| `holdout` | 300 (298 scored) | Milestones only, never touched in development |
+| `iter` | 200 | Day-to-day work |
+| `smoke` | 30 | Every code change |
+| `parity-full` | 220 | Main check against `evaluation.py` |
+| `parity-mini` | 500 | Second check against `evaluation.py` |
+
+`holdout`, `iter` and `smoke` share no tasks. The lists are committed with a content hash,
+and the loader refuses a list that no longer matches. `make suites` rebuilds them
+byte for byte. [docs/suites.md](docs/suites.md) says what each suite may be used to claim.
+
+### Safety and spending
+
+- Databases are opened read-only and predicted SQL is SELECT-only, so a predicted
+  `DROP TABLE` is refused and not run.
+- Each query has a time limit, so a bad one cannot hang a run.
+- There are two separate spending limits. One counts API requests, retries included, and
+  refuses the next one before it is sent, which stops a runaway loop. The other estimates
+  the cost with a free token count and stops the run at 1.2 times that estimate. It checks
+  after each task, once the money is spent, so it catches a run that costs more than
+  expected but not a runaway one.
+
+### Run records
+
+- Every run record names the commit that produced it, and adds `-dirty` if the code had
+  uncommitted changes. A dirty run cannot be reproduced from any commit.
+- Runs made before that field existed read back as `no_sha_recorded`. No commit is guessed
+  for them ([why](docs/taxonomy.md#provenance-on-old-traces--no_sha_recorded)).
+- Stand-in runs are saved with `quotable: false`, and their HTML report opens with a
+  warning. A live run is quotable only if it finished, because a run that stopped early
+  covers only part of its suite, and not a random part.
+- The stand-in's scripted failures test that the rules do what their author meant. The same
+  person wrote both, so a pass is never evidence that the rules are correct. On a live run
+  this check reports "not applicable".
+
+## Not included
+
+- No API or container: the deliverables are command-line scripts and a static HTML report.
+- No LLM judge in the main scoring or labelling.
+- No attempt at a leaderboard place. The agent may be mediocre, which suits a harness that
+  has to work on weak agents too.
+
+## Licence
+
+The code is licensed under Apache-2.0 ([LICENSE](LICENSE)). Material from BIRD is not:
+
+- **The folder `fixtures/mock_smoke/` is under CC BY-SA 4.0, not Apache-2.0.** Its files
+  contain SQL from BIRD, some of it changed. The
+  [notice in that folder](fixtures/mock_smoke/NOTICE.md) gives the credit and the changes.
+- Two other files quote BIRD:
+  [corpus-manifest/gold_disputes.json](corpus-manifest/gold_disputes.json) and
+  [docs/taxonomy-agreement.md](docs/taxonomy-agreement.md). The quoted text stays under
+  CC BY-SA 4.0.
+
+The BIRD databases are not included. `data/` and the hand-label review files in
+`handlabel/` are ignored by git, and only the final label for each hand-labelled task is
+committed.
+
+If you use BIRD, cite its paper by Jinyang Li and co-authors:
+[arXiv:2305.03111](https://arxiv.org/abs/2305.03111). [docs/corpus.md](docs/corpus.md)
+records its terms.

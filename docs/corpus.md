@@ -178,11 +178,17 @@ of the corpus by size — relevant to per-query timeouts, not to accuracy.
 ## Licence and attribution
 
 **BIRD is CC BY-SA 4.0** (stated on the Mini-Dev repository). ShareAlike, so
-redistribution carries obligations — which this repo avoids entirely by **not
-redistributing the corpus**: `data/` is gitignored and the README documents the
-fetch instead. Nothing is trained here, so no weights inherit the terms; the
+redistribution carries obligations. The corpus itself is **not redistributed**:
+`data/` is gitignored and the README documents the fetch instead. **The exception
+is `fixtures/mock_smoke/`**, which holds BIRD reference SQL, some of it changed.
+That folder is CC BY-SA 4.0, not Apache-2.0; see its
+[`NOTICE.md`](../fixtures/mock_smoke/NOTICE.md). `corpus-manifest/gold_disputes.json`
+and `docs/taxonomy-agreement.md` quote BIRD, and that text stays CC BY-SA 4.0.
+Nothing is trained here, so no weights inherit the terms; the
 [project-1 lesson](https://github.com/mfalias/unet-segmentation) about licence
 terms flowing into trained artefacts does not bite this project.
 
-Record the required citation (the BIRD paper, arXiv:2305.03111) in the README
-before the repo goes public.
+The required citation is the BIRD paper, arXiv:2305.03111. The README carries it.
+
+> **Corrected 2026-12-23.** This section said the repo avoided redistribution
+> entirely. That missed the fixtures and the two files that quote BIRD.
