@@ -35,9 +35,11 @@ Text-to-SQL evaluation harness. Solo repo — measurement honesty is the point.
 
 This is a benchmark harness; a number that can't be trusted is worse than no number.
 
-- **No funded API key.** The agent runs against a fixture-backed mock provider, so every
-  accuracy (EX) and cost figure from a mock run is *synthetic* — it measures the
-  fixtures, not a model. Going live is a runner flag: `--provider anthropic`.
+- **Mock by default, live with a key.** By default the agent runs against a fixture-backed
+  mock provider, so every accuracy (EX) and cost figure from a mock run is *synthetic* — it
+  measures the fixtures, not a model. Going live is a runner flag: `--provider anthropic`.
+  (Corrected 2026-12-23: this said there was no funded API key, which has been false
+  since 2026-07-29, `e2ea0ef`.)
   (Corrected 2026-07-28: this said "one config flag" and there was no config —
   `MockProvider()` was hardcoded and the mock-only `provider.bind()` was
   unguarded, so the live path had never executed. See `docs/agent.md`.)

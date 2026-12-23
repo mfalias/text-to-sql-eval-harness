@@ -3,8 +3,9 @@
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
 
-install:  ## install the package + dev deps
-	pip install -e ".[dev]"
+install:  ## create .venv and install the package + dev deps into it
+	python3 -m venv .venv
+	./.venv/bin/python -m pip install -e ".[dev]"
 
 corpus:  ## fetch the BIRD corpora into data/ (not committed)
 	./scripts/fetch_corpus.sh
@@ -28,8 +29,8 @@ parity:  ## check our scorer against BIRD's evaluation.py
 	./.venv/bin/python scripts/check_parity.py --suite parity-full
 
 test:  ## run the test suite
-	pytest -q
+	./.venv/bin/python -m pytest -q
 
 lint:  ## ruff + mypy
-	ruff check src tests
-	mypy src
+	./.venv/bin/ruff check src tests
+	./.venv/bin/mypy src

@@ -5,10 +5,13 @@ covers Now #2: the deliberately simple text-to-SQL agent, the recording layer
 that makes scoring and taxonomy iteration free, and — most importantly — the
 guards that stop a mock run from being mistaken for a measurement.
 
-## No live model calls (and why that's fine)
+## Mock runs by default, live runs with a key
 
-There is no funded API key. The harness is demonstrable end-to-end without one,
-so the agent runs against a **mocked provider** that returns canned assistant
+> **Corrected 2026-12-23.** This section said there was no funded API key. That has
+> been false since 2026-07-29 (`e2ea0ef`), and live runs have been made since.
+
+The harness is demonstrable end-to-end without an API key. By default the agent
+runs against a **mocked provider** that returns canned assistant
 turns. Everything the mock touches is deliberately narrow: it fabricates *only
 the model's decisions* (which tools it calls, what SQL it submits). Every tool
 result and every score is produced by the **real** executor and the **real**
@@ -58,8 +61,8 @@ number. This is the same discipline project 1 needed and lacked: its validation
 set doubled as a test set, so a headline number was quietly unearned. Here the
 run record carries `"quotable": false` and a `guard_note`, and no accuracy or
 cost figure from a mock run may appear in a README, a slide, an issue, or a
-commit message. When a key exists, `usage_source` becomes `anthropic-api` and
-`accuracy_source` becomes a real evaluation source; only then is a figure
+commit message. On a live run, `usage_source` is `live-api` and
+`accuracy_source` is `live-model`; only then is a figure
 quotable — and even then EX is a **no-thinking floor** (thinking is disabled).
 
 ## The agent (the specimen)

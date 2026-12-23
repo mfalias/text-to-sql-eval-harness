@@ -59,6 +59,7 @@ primary label, precedence-ordered (first match wins), each with a structured
 | 8 | `bad_join` | join graph differs from gold (missing edge, wrong key, cartesian) |
 | 9 | `wrong_aggregation` | aggregation differs (function, GROUP BY, DISTINCT, top-k) |
 | 10 | `wrong_filter` | WHERE/HAVING predicates differ from gold |
+| 11 | `wrong_projection` | joins, aggregation and filters all match gold, but the SELECT list differs |
 | — | `unclassified` | executed, non-empty, wrong, but no rule fired (target < 5%) |
 
 **How the three identifier faults are separated** (`sqlanalysis.py` +
@@ -69,17 +70,17 @@ case-folded). `syntax_error` can't parse; `hallucinated_table` parses but a
 FROM/JOIN identifier isn't in the catalog; `hallucinated_column` resolves all
 tables but a column isn't on its table.
 
-**The structural labels (8–10)** run only when the prediction executed
+**The structural labels (8–11)** run only when the prediction executed
 successfully but returned the wrong rows. Canonical, alias-independent
-signatures of the join graph, aggregation, and filters are diffed against gold.
-A wrong result with an identical structure (wrong projection, ordering, or value
+signatures of the join graph, aggregation, filters and SELECT list are diffed
+against gold. A wrong result with an identical structure (ordering or value
 formatting — not in the closed set) is honestly left `unclassified` and listed
 individually in `runs/<id>/unclassified.md`.
 
 `gold_disputed` is **not rule-assigned** for semantic disputes — those need hand
-adjudication. `corpus-manifest/gold_disputes.json` is the registry (empty until
-a live run produces failures to adjudicate); the engine auto-assigns it only
-when a gold objectively fails to execute.
+adjudication. `corpus-manifest/gold_disputes.json` is the registry: 9 questions, as
+of 2026-07-31. The engine assigns the label to any question listed there, and to any
+whose gold fails to execute or parse.
 
 ## Tool-call correctness (per task, from the trace)
 
