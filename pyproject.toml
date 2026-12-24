@@ -6,13 +6,11 @@ requires-python = ">=3.11"
 dependencies = [
     "anthropic>=0.40",
     "sqlglot>=25",          # SQL parsing for the failure taxonomy
-    "pydantic>=2",
-    "typer>=0.12",          # CLI
-    "rich>=13",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+dev = ["pytest>=9.0.3", "ruff>=0.6", "mypy>=1.11"]
+parity = ["func-timeout>=4.3"]
 
 [build-system]
 requires = ["hatchling"]
