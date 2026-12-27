@@ -124,3 +124,67 @@ def test_timeout_budget_is_shared_across_the_pair(db):
     r = score(slow, "SELECT id FROM t", db, timeout_s=1.0)
     # the prediction burned the budget, so the gold gets no time either
     assert not r.pred.ok and not r.gold.ok
+
+
+# --- the 10,000,000 byte cap on a single value -------------------------------
+#
+# The official scorer has no such cap. The number is written out here rather
+# than imported, so changing it in the source fails these tests.
+
+TOO_BIG = "DataError: string or blob too big"
+
+
+def _run(db, sql):
+    conn = connect_readonly(db)
+    try:
+        return run_query(conn, sql, deadline=_deadline())
+    finally:
+        conn.close()
+
+
+def test_value_at_the_cap_is_accepted(db):
+    out = _run(db, "SELECT length(zeroblob(10000000))")
+    assert out.ok and out.rows == frozenset({(10_000_000,)})
+
+
+def test_value_one_byte_over_the_cap_is_refused(db):
+    """Only the length is returned, so the cap has to act inside the query."""
+    out = _run(db, "SELECT length(zeroblob(10000001))")
+    assert not out.ok and out.error == TOO_BIG
+
+
+def test_text_joined_past_the_cap_is_refused(db):
+    """Each half is 5,000,002 bytes, under the cap; joined they are over it."""
+    out = _run(
+        db,
+        "WITH h(v) AS (SELECT hex(zeroblob(2500001))) SELECT length(v || v) FROM h",
+    )
+    assert not out.ok and out.error == TOO_BIG
+
+
+def test_stored_value_over_the_cap_is_refused(db):
+    rw = sqlite3.connect(db)
+    rw.execute("CREATE TABLE big (v TEXT)")
+    rw.execute("INSERT INTO big VALUES (?)", ("x" * 10_000_001,))
+    rw.commit()
+    rw.close()
+
+    out = _run(db, "SELECT length(v) FROM big")
+    assert not out.ok and out.error == TOO_BIG
+
+    # a query that never reads the value still works on that table
+    out = _run(db, "SELECT COUNT(*) FROM big")
+    assert out.ok and out.rows == frozenset({(1,)})
+
+
+def test_prediction_over_the_cap_scores_zero(db):
+    r = score("SELECT length(zeroblob(10000001))", "SELECT 1", db)
+    assert r.ex == 0 and r.reason == f"prediction failed: {TOO_BIG}"
+    # the refusal does not stop the gold from running on the same connection
+    assert r.gold.ok
+
+
+def test_gold_over_the_cap_scores_zero(db):
+    """A divergence: without the cap this pair returns equal rows and scores 1."""
+    r = score("SELECT 10000001", "SELECT length(zeroblob(10000001))", db)
+    assert r.ex == 0 and r.reason == f"GOLD failed: {TOO_BIG}"
