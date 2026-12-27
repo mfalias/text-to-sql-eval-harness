@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path as _Path
-
 import pytest
 
 from tsql_eval.providers import pricing
 from tsql_eval.providers.base import Usage
-
-_ROOT = _Path(__file__).resolve().parents[1]
 
 
 def test_plain_input_output_cost():
@@ -220,6 +216,54 @@ def test_run_record_and_trace_report_the_same_sha():
     assert record["harness_sha"] != "unknown"
 
 
+# A trace as it was written before `harness_sha` existed, with made-up values. It is
+# a literal and not built from TaskTrace: a built one would gain any field added
+# later, so it could not show that a real old trace had stopped loading.
+_PRE_FIELD_TRACE = {
+    "suite_id": "example",
+    "row_index": 999_999,
+    "question_id": 999_999,
+    "db_id": "example_db",
+    "difficulty": "simple",
+    "question": "How many widgets are there?",
+    "evidence": "",
+    "provider": "mock",
+    "model": "example-model",
+    "thinking": "disabled",
+    "prompt_version": "example",
+    "agent_version": "0.0.0",
+    "turn_cap": 6,
+    "transcript": [{"role": "user", "content": "How many widgets are there?"}],
+    "system": "example",
+    "steps": [
+        {
+            "request_sha256": "0" * 64,
+            "response": {
+                "content": [],
+                "stop_reason": "end_turn",
+                "model": "example-model",
+                "usage": {"input_tokens": 1, "output_tokens": 1},
+            },
+            "attempts": [],
+        }
+    ],
+    "final_sql": "SELECT COUNT(*) FROM widgets",
+    "tool_call_sequence": ["submit_sql"],
+    "tables_requested": [],
+    "stop_condition": "submitted",
+    "n_rounds": 1,
+    "scoring": None,
+}
+
+
+def _write_pre_field_trace(tmp_path):
+    import json
+
+    path = tmp_path / "pre_field.json"
+    path.write_text(json.dumps(_PRE_FIELD_TRACE))
+    return path
+
+
 def test_pre_field_trace_reads_as_provenance_absent_not_unknown(tmp_path):
     """A trace written before `harness_sha` existed must be readable, and must not
     claim its provenance was checked.
@@ -228,17 +272,9 @@ def test_pre_field_trace_reads_as_provenance_absent_not_unknown(tmp_path):
     trace that predates it — 0 of 230 across both live runs — which silently made
     the "re-run the taxonomy over every historical run for $0" property false.
     """
-    import json
-
     from tsql_eval.report.trace import NO_SHA_RECORDED, TaskTrace
 
-    src = min((_ROOT / "runs" / "mock-guards-20260730" / "tasks").glob("*.json"))
-    d = json.loads(src.read_text())
-    d.pop("harness_sha", None)
-    p = tmp_path / "pre_field.json"
-    p.write_text(json.dumps(d))
-
-    t = TaskTrace.read(p)
+    t = TaskTrace.read(_write_pre_field_trace(tmp_path))
     assert t.harness_sha == NO_SHA_RECORDED
     # The whole point of a separate sentinel: absent is not ambiguous.
     assert t.harness_sha != "unknown"
@@ -252,13 +288,7 @@ def test_the_sentinel_is_read_only_and_never_written(tmp_path):
 
     from tsql_eval.report.trace import NO_SHA_RECORDED, TaskTrace
 
-    src = min((_ROOT / "runs" / "mock-guards-20260730" / "tasks").glob("*.json"))
-    d = json.loads(src.read_text())
-    d.pop("harness_sha", None)
-    p = tmp_path / "pre_field.json"
-    p.write_text(json.dumps(d))
-
-    t = TaskTrace.read(p)
+    t = TaskTrace.read(_write_pre_field_trace(tmp_path))
     out = json.loads((t.write(tmp_path / "out")).read_text())
     # Round-tripping preserves the sentinel rather than upgrading it to a real SHA:
     # rewriting the file must not invent provenance the original never had.
