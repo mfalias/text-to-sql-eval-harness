@@ -5,7 +5,8 @@
 # Usage:  ./scripts/fetch_corpus.sh [--verify-only]
 #
 # --verify-only re-checksums what is already on disk against
-# corpus-manifest/ and exits non-zero on any mismatch.
+# corpus-manifest/, checks the mini_dev clone against its pinned commit, and
+# exits non-zero on any mismatch.
 
 set -euo pipefail
 
@@ -24,6 +25,9 @@ DEV_URL="https://bird-bench.oss-cn-beijing.aliyuncs.com/dev.zip"
 # cloning for the official evaluation scripts we check parity against.
 MINI_DEV_URL="https://bird-bench.oss-cn-beijing.aliyuncs.com/minidev.zip"
 MINI_DEV_REPO="https://github.com/bird-bench/mini_dev.git"
+# check_parity.py runs code from that repo, so the clone is pinned to one commit.
+MINI_DEV_PIN="$MANIFEST_DIR/mini_dev.commit"
+CHECK_MINI_DEV="$REPO_ROOT/scripts/check_mini_dev.sh"
 
 # The Aliyun origin drops long transfers (observed: curl 56 at 96% of a 763MB
 # file, twenty minutes in). Always resume rather than restart — `-C -` plus
@@ -56,6 +60,7 @@ verify() {
 if [[ "${1:-}" == "--verify-only" ]]; then
   verify archives.sha256 "$RAW"
   verify databases.sha256 "$EXTRACTED"
+  bash "$CHECK_MINI_DEV" "$RAW/mini_dev" "$MINI_DEV_PIN"
   echo "OK — on-disk corpus matches the committed manifest."
   exit 0
 fi
@@ -66,14 +71,32 @@ fetch "$DEV_URL" "$RAW/dev.zip"
 # ---- mini-dev (parity fixture only; see docs/corpus.md) -------------------
 fetch "$MINI_DEV_URL" "$RAW/minidev.zip"
 
-# Official evaluation scripts — what we check our scorer against.
-if [[ ! -d "$RAW/mini_dev" ]]; then
-  echo "cloning Mini-Dev repo (evaluation scripts) from $MINI_DEV_REPO"
-  git clone --depth 1 "$MINI_DEV_REPO" "$RAW/mini_dev"
+# Official evaluation scripts — what we check our scorer against. Built in a
+# temporary folder and moved into place only after it passes the check, so a
+# failed or interrupted fetch never leaves a half-made clone behind.
+if [[ ! -e "$RAW/mini_dev" ]]; then
+  pinned="$(cat "$MINI_DEV_PIN")"
+  echo "fetching Mini-Dev repo (evaluation scripts) at $pinned from $MINI_DEV_REPO"
+  tmp="$(mktemp -d "$RAW/mini_dev.tmp.XXXXXX")"
+  trap 'rm -rf "$tmp"' EXIT
+  git init -q "$tmp"
+  git -C "$tmp" fetch -q --depth 1 "$MINI_DEV_REPO" "$pinned"
+  git -C "$tmp" checkout -q --detach FETCH_HEAD
+  bash "$CHECK_MINI_DEV" "$tmp" "$MINI_DEV_PIN"
+  mv "$tmp" "$RAW/mini_dev"
+  trap - EXIT
 else
-  echo "mini_dev repo already present — skipping clone"
+  echo "mini_dev repo already present — checking it"
+  bash "$CHECK_MINI_DEV" "$RAW/mini_dev" "$MINI_DEV_PIN"
 fi
 
-echo
-echo "Fetched into $RAW. Next: scripts/extract_corpus.sh, then"
-echo "  ./scripts/fetch_corpus.sh --verify-only"
+cat <<EOF
+
+Fetched into $RAW. Nothing is unpacked yet. Next, from the repo root:
+
+  (cd data/raw && shasum -a 256 -c ../../corpus-manifest/archives.sha256)
+  unzip data/raw/dev.zip -d data/bird
+  unzip data/bird/dev_20240627/dev_databases.zip -d data/bird/dev_20240627
+  unzip data/raw/minidev.zip -d data
+  ./scripts/fetch_corpus.sh --verify-only
+EOF

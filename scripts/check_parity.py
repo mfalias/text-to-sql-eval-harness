@@ -21,13 +21,36 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+MINI_DEV = ROOT / "data/raw/mini_dev"
+
+# Importing from this clone runs its code, so it has to be the pinned commit and
+# unchanged. The check prints its own reason when it refuses.
+checked = subprocess.run(
+    [
+        "bash",
+        str(ROOT / "scripts/check_mini_dev.sh"),
+        str(MINI_DEV),
+        str(ROOT / "corpus-manifest/mini_dev.commit"),
+    ],
+    check=False,
+)
+if checked.returncode != 0:
+    raise SystemExit("not importing the official scorer from data/raw/mini_dev")
+
+# The check allows __pycache__, so point Python away from the compiled files in it.
+# The folder is new on each run, so nothing stale or planted can be read from it.
+_pycache = tempfile.TemporaryDirectory(prefix="check-parity-pycache-")
+sys.pycache_prefix = _pycache.name
+
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "data/raw/mini_dev/evaluation"))
+sys.path.insert(0, str(MINI_DEV / "evaluation"))
 
 from func_timeout import FunctionTimedOut, func_timeout  # noqa: E402
 
