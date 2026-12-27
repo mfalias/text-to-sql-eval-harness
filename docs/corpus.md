@@ -11,7 +11,7 @@ came from.**
 | Role | **Primary / headline suite** | **Secondary check** |
 | Size | 1,534 question–SQL pairs | 500 SELECT-only pairs (11 databases) |
 | Source | `dev.zip` from bird-bench.github.io | `minidev.zip` / `bird-bench/mini_dev` (GitHub) |
-| Used for | Any number quoted anywhere; **primary `evaluation.py` parity** | Cheaper secondary parity pass; edge-case pressure |
+| Used for | Any number quoted anywhere; **primary `evaluation_ex.py` parity** | Cheaper secondary parity pass; edge-case pressure |
 | Suite ID | `full` (and `smoke` / `iter` / `holdout` / `parity` drawn from it) | `mini-dev` |
 
 **Why full dev is primary.** Comparability with published leaderboard numbers
@@ -22,7 +22,7 @@ independently of anything this repo self-reports.
 ## Where the parity check runs, and why
 
 **Primary: a ≥200-task stratified sample of full dev.** Parity has to hold on
-the suite the number is quoted from. A scorer that agrees with `evaluation.py`
+the suite the number is quoted from. A scorer that agrees with `evaluation_ex.py`
 on some other data has demonstrated nothing about the figure actually being
 reported.
 
@@ -145,6 +145,9 @@ to `minidev/MINIDEV/` dated **June 2024** — i.e. the URL serves **V1 (500
 SELECT-only)**, not the V2 (780, +270 CRUD, +18 databases) announced in the
 repository for July 2025. The archive also carries `MINIDEV_mysql/` and
 `MINIDEV_postgresql/` variants, which this project does not use.
+
+The `mini_dev` clone, which holds the official scorer, is pinned in
+`corpus-manifest/mini_dev.commit` and checked by `scripts/check_mini_dev.sh`.
 
 *Fetch note:* the Aliyun origin dropped the connection at 96% after ~20
 minutes. `scripts/fetch_corpus.sh` uses `curl -C - --retry-all-errors` so a

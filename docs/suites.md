@@ -46,7 +46,7 @@ spanning every difficulty tier.
 
 | suite | n | role |
 |---|---|---|
-| `parity-full` | 220 | **Primary** `evaluation.py` parity check, from full dev. |
+| `parity-full` | 220 | **Primary** `evaluation_ex.py` parity check, from full dev. |
 | `parity-mini` | 500 | Secondary parity pass, all of Mini-Dev. |
 
 These overlap the model-evaluation suites, and that is **not contamination**:

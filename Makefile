@@ -3,9 +3,11 @@
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
 
-install:  ## create .venv and install the package + dev deps into it
+# requirements.lock was made with Python 3.13.
+install:  ## create .venv, then install the locked packages and this one
 	python3 -m venv .venv
-	./.venv/bin/python -m pip install -e ".[dev]"
+	./.venv/bin/python -m pip install --require-hashes -r requirements.lock
+	./.venv/bin/python -m pip install --no-deps -e .
 
 corpus:  ## fetch the BIRD corpora into data/ (not committed)
 	./scripts/fetch_corpus.sh
@@ -25,7 +27,7 @@ agent-smoke:  ## run the specimen agent over smoke (mock provider; SYNTHETIC, no
 taxonomy:  ## label failures + tool-call metrics over the smoke run (offline, no model)
 	./.venv/bin/python scripts/run_taxonomy.py --run smoke
 
-parity:  ## check our scorer against BIRD's evaluation.py
+parity:  ## check our scorer against BIRD's evaluation_ex.py
 	./.venv/bin/python scripts/check_parity.py --suite parity-full
 
 test:  ## run the test suite

@@ -10,7 +10,7 @@ change.
 
 ## Main results
 
-- **Scoring:** the harness agrees task for task with BIRD's official `evaluation.py`
+- **Scoring:** the harness agrees task for task with BIRD's official `evaluation_ex.py`
   ([docs/parity.md](docs/parity.md)).
 - **Tool-call checks:** 25 agent runs were checked by hand, 125 comparisons in all, with
   zero mismatches (`scripts/handcheck_traces.py`).
@@ -28,13 +28,30 @@ This README quotes no accuracy figure for the agent. That figure may only come f
 
 ## How to run it
 
-You need Python 3.11 or later. The BIRD databases are not included, so the second step
-downloads them into `data/`, which git ignores.
+You need Python 3.11 or later. `requirements.lock` lists the exact package versions and
+their hashes, including the packages `make parity` needs. It was made with Python 3.13.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-./scripts/fetch_corpus.sh                 # download and extract
-./scripts/fetch_corpus.sh --verify-only   # check the files against committed hashes
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements.lock
+.venv/bin/python -m pip install --no-deps -e .
+```
+
+The BIRD databases are not included. The next step downloads them, and BIRD's own scorer,
+into `data/`, which git ignores. It does not unpack them.
+
+```bash
+./scripts/fetch_corpus.sh
+```
+
+Check the downloads, unpack them, then check the result against the committed hashes:
+
+```bash
+(cd data/raw && shasum -a 256 -c ../../corpus-manifest/archives.sha256)
+unzip data/raw/dev.zip -d data/bird
+unzip data/bird/dev_20240627/dev_databases.zip -d data/bird/dev_20240627
+unzip data/raw/minidev.zip -d data
+./scripts/fetch_corpus.sh --verify-only
 ```
 
 Then try it with a scripted stand-in for the model, which needs no API key:
@@ -42,7 +59,7 @@ Then try it with a scripted stand-in for the model, which needs no API key:
 ```bash
 make agent-smoke   # run the agent on 30 tasks
 make taxonomy      # label the failures and check the tool calls
-make parity        # compare the scorer with BIRD's evaluation.py
+make parity        # compare the scorer with BIRD's evaluation_ex.py
 ```
 
 **Results from the stand-in must not be quoted.** They show that the code works and say
@@ -137,8 +154,8 @@ and not a subset, so it cannot replace full dev.
 | `holdout` | 300 (298 scored) | Milestones only, never touched in development |
 | `iter` | 200 | Day-to-day work |
 | `smoke` | 30 | Every code change |
-| `parity-full` | 220 | Main check against `evaluation.py` |
-| `parity-mini` | 500 | Second check against `evaluation.py` |
+| `parity-full` | 220 | Main check against `evaluation_ex.py` |
+| `parity-mini` | 500 | Second check against `evaluation_ex.py` |
 
 `holdout`, `iter` and `smoke` share no tasks. The lists are committed with a content hash,
 and the loader refuses a list that no longer matches. `make suites` rebuilds them
@@ -149,6 +166,9 @@ byte for byte. [docs/suites.md](docs/suites.md) says what each suite may be used
 - Databases are opened read-only and predicted SQL is SELECT-only, so a predicted
   `DROP TABLE` is refused and not run.
 - Each query has a time limit, so a bad one cannot hang a run.
+- A query that builds a value, or a row to sort or de-duplicate, of over 10,000,000
+  bytes is refused and scores 0. BIRD's scorer has no such limit
+  ([docs/parity.md](docs/parity.md)).
 - There are two separate spending limits. One counts API requests, retries included, and
   refuses the next one before it is sent, which stops a runaway loop. The other estimates
   the cost with a free token count and stops the run at 1.2 times that estimate. It checks
