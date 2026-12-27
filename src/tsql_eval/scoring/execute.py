@@ -1,8 +1,9 @@
 """Execution accuracy.
 
 Semantics are deliberately identical to BIRD's `evaluation_ex.py` on any valid
-SELECT, because a scorer that disagrees with the official one is not measuring
-the benchmark. The official rule, in full:
+SELECT that stays under the size cap described below, because a scorer that
+disagrees with the official one is not measuring the benchmark. The official
+rule, in full:
 
     set(predicted_rows) == set(gold_rows)
 
@@ -29,6 +30,13 @@ databases are opened **read-only** and a SQLite authorizer rejects any
 non-read operation. On SELECTs that is unobservable; on a mutating prediction
 the official script would *execute it against the corpus*. That divergence is
 asserted by a test rather than left implicit.
+
+The second difference is a size cap. SQLite refuses any value over 10,000,000
+bytes, and any row over that size which it has to build as one record, such as
+a row it sorts. The query then fails and scores 0. The cap applies to the gold
+as well as the prediction, so a pair the official script would score 1 can
+score 0 here. It does not bound a result made of many rows that are each under
+the cap.
 """
 
 from __future__ import annotations
@@ -48,6 +56,9 @@ _READ_ONLY_ACTIONS = frozenset(
         sqlite3.SQLITE_RECURSIVE,
     }
 )
+
+# Size cap in bytes for one value or row record on a scoring connection.
+MAX_VALUE_BYTES = 10_000_000
 
 
 class NotReadOnlyError(Exception):
@@ -76,9 +87,12 @@ def connect_readonly(db_path: str | Path) -> sqlite3.Connection:
     `mode=ro` alone would already reject writes, but it surfaces them as a
     generic 'attempt to write a readonly database' at execution time. The
     authorizer refuses at prepare time and names the action.
+
+    Also applies the size cap described in the module docstring.
     """
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     conn.set_authorizer(_authorizer)
+    conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
     return conn
 
 

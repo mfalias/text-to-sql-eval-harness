@@ -76,7 +76,7 @@ tests so a later refactor cannot drift:
 * Both queries run against the **gold's** database.
 * Any exception scores 0.
 
-## Two divergences, both deliberate, both tested
+## Two deliberate divergences, and one behaviour we replicate
 
 **1. Read-only.** We open `file:...?mode=ro` plus a SQLite authorizer that
 rejects any non-read action. Unobservable on SELECTs; on a mutating prediction
@@ -92,6 +92,14 @@ times out. We share one deadline across the pair.
 > only runs every N VM instructions, so a *fast* gold query completed even after
 > the deadline had passed — silently un-sharing the budget. `run_query` now
 > refuses before executing if the budget is already spent.
+
+**3. Size cap.** `connect_readonly` makes SQLite refuse any value over
+10,000,000 bytes, and any row over that size which SQLite has to build as one
+record, such as a row it sorts. The query fails with `DataError: string or blob
+too big` and scores 0. The cap applies to the gold as well as the prediction,
+so a pair the official script would score 1 can score 0 here. It does not bound
+a result made of many rows that are each under the cap. The tests cover the
+value case, not the row case.
 
 ## Result
 
