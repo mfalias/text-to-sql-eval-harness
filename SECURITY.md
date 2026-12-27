@@ -34,7 +34,7 @@ repository. These reports are the most useful:
   result with many rows or columns, each under the cap, can still use a lot of memory
   within the time limit.
 - Installing the package downloads its build tool, `hatchling`, without a hash check. The
-  packages in `requirements.lock` are checked.
+  packages in `requirements.txt` are checked.
 
 A wrong score or failure label is not a security problem, so please open a normal issue
 for it. Problems in BIRD's own data or code are best reported to BIRD.

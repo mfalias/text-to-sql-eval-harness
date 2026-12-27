@@ -3,10 +3,10 @@
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
 
-# requirements.lock was made with Python 3.13.
+# requirements.txt was made with Python 3.13.
 install:  ## create .venv, then install the locked packages and this one
 	python3 -m venv .venv
-	./.venv/bin/python -m pip install --require-hashes -r requirements.lock
+	./.venv/bin/python -m pip install --require-hashes -r requirements.txt
 	./.venv/bin/python -m pip install --no-deps -e .
 
 corpus:  ## fetch the BIRD corpora into data/ (not committed)

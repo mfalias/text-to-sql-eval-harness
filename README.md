@@ -28,12 +28,12 @@ This README quotes no accuracy figure for the agent. That figure may only come f
 
 ## How to run it
 
-You need Python 3.11 or later. `requirements.lock` lists the exact package versions and
+You need Python 3.11 or later. `requirements.txt` lists the exact package versions and
 their hashes, including the packages `make parity` needs. It was made with Python 3.13.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install --require-hashes -r requirements.lock
+.venv/bin/python -m pip install --require-hashes -r requirements.txt
 .venv/bin/python -m pip install --no-deps -e .
 ```
 
