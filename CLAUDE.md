@@ -14,21 +14,12 @@ Text-to-SQL evaluation harness. Solo repo — measurement honesty is the point.
   line (tests / lint / mypy actually run) and a **Deferred:** note for anything left
   pending. **No trailers by standing rule** — neither a co-author nor a session link is
   added automatically. Both are per-commit decisions.
-- **Commit only when asked; push in the same session as the commit.** ~~don't push unless
-  told — pushes are batched.~~ This repo is **public**, so an unpushed commit closes no
+- **Commit only when asked; push in the same session as the commit.**
+  This repo is **public**, so an unpushed commit closes no
   criterion for any actual reader and the artefact stops being the deliverable. **Hold
   only for a stated reason** — work-in-progress you don't want visible, or an open
   criterion whose README does not yet carry the honesty burden for it.
-  (Corrected 2026-07-31: the batching rule was written 2026-07-25 when this repo was
-  private and pre-ship, and it was accurate then. The repo went **public on 2026-07-30**,
-  at which point "pushes are batched" stopped naming a reason and started naming a delay.
-  **This does not reopen the deliberate divergence between the repo `CLAUDE.md` files** —
-  the vault entry that set them carries the revisit condition *"the vault's own working
-  rules change in a way the repo conventions should mirror"*, and the vault adopted
-  push-in-the-same-session for project repos on 2026-07-31, so this is that condition
-  firing rather than the decision being overturned. `mimic-iv-omop-etl` keeps the old
-  wording on purpose: still private, still pre-ship, so batching there still describes
-  something true.)
+  (Corrected 2026-07-31: pushes were batched before. `docs/claude-md-history.md`, note 1.)
 - For code, docs, and plans: state success criteria before drafting; self-critique against them before delivering.
 
 ## Measurement honesty
@@ -38,11 +29,8 @@ This is a benchmark harness; a number that can't be trusted is worse than no num
 - **Mock by default, live with a key.** By default the agent runs against a fixture-backed
   mock provider, so every accuracy (EX) and cost figure from a mock run is *synthetic* — it
   measures the fixtures, not a model. Going live is a runner flag: `--provider anthropic`.
-  (Corrected 2026-12-23: this said there was no funded API key, which has been false
-  since 2026-07-29, `e2ea0ef`.)
-  (Corrected 2026-07-28: this said "one config flag" and there was no config —
-  `MockProvider()` was hardcoded and the mock-only `provider.bind()` was
-  unguarded, so the live path had never executed. See `docs/agent.md`.)
+  (Corrected 2026-12-23: a funded API key exists. `docs/claude-md-history.md`, note 2.)
+  (Corrected 2026-07-28: live path, see `docs/agent.md` and `docs/claude-md-history.md`, note 3.)
 - **Guard every synthetic figure.** Mock-run numbers carry explicit `quotable: false`
   + source fields (`accuracy_source: synthetic-fixtures`, `usage_source: synthetic-mock`);
   reports open with a NOT-QUOTABLE banner. **No mock number may be quoted as a result** —
@@ -57,7 +45,10 @@ This is a benchmark harness; a number that can't be trusted is worse than no num
     never correctness evidence** — labelled as such wherever it's reported.
   - If a fixture doesn't classify as expected, that's a **finding about the rule** to
     record — never a fixture to tune until it's green.
-  - Real correctness comes from independent human-labelled data (deferred to the live run).
+  - Real correctness comes from independent human-labelled data.
+    (Corrected 2026-12-28: this said "deferred to the live run". The comparison with human
+    labels ran and closed NOT MET. A model drafted those labels and a person reviewed them,
+    so they are not independent. See `README.md`.)
 
 ## How to work here
 
