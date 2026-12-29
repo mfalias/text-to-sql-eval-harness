@@ -6,8 +6,11 @@ zero for every system evaluated with default settings — no prediction can
 match it, including the gold itself. That is a property of the benchmark, not
 of any model, and it belongs in the report rather than in a model's error bar.
 """
-import json, sys, time
+import json
+import sys
+import time
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from tsql_eval.scoring.execute import connect_readonly, run_query

@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tsql_eval.corpus.suites import (  # noqa: E402
+from tsql_eval.corpus.suites import (
     load_ceiling,
     load_records,
     read_manifest,

@@ -52,13 +52,12 @@ sys.pycache_prefix = _pycache.name
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(MINI_DEV / "evaluation"))
 
-from func_timeout import FunctionTimedOut, func_timeout  # noqa: E402
+from evaluation_ex import calculate_ex  # (official)
+from evaluation_utils import execute_sql  # (official)
+from func_timeout import FunctionTimedOut, func_timeout
 
-from evaluation_ex import calculate_ex  # noqa: E402  (official)
-from evaluation_utils import execute_sql  # noqa: E402  (official)
-
-from tsql_eval.corpus.suites import read_manifest  # noqa: E402
-from tsql_eval.scoring.execute import score  # noqa: E402
+from tsql_eval.corpus.suites import read_manifest
+from tsql_eval.scoring.execute import score
 
 SUITES = {
     "parity-full": {
